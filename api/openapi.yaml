@@ -1,0 +1,1618 @@
+openapi: 3.0.3
+info:
+  title: Farlook API
+  version: 0.1.0
+servers:
+- url: https://farlook.invalid
+security:
+- bearerAuth: []
+paths:
+  /v1/search:
+    post:
+      description: Returns ranked search results and formatted search excerpts. Basic
+        and advanced use the same backend. Requested results are billed in blocks
+        of ten.
+      operationId: search
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              query: PostgreSQL documentation
+              max_results: 5
+            schema:
+              $ref: "#/components/schemas/search_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                request_id: example_request
+                results:
+                - title: PostgreSQL documentation
+                  url: https://www.postgresql.org/docs/
+                  content: Documentation for PostgreSQL.
+                  engine: example
+                  score: 1
+                content:
+                  markdown: "# PostgreSQL documentation\\n\\n..."
+                usage:
+                  credits: 2
+              schema:
+                $ref: "#/components/schemas/search_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Find pages across the web
+      tags:
+      - Farlook
+      x-scope: search
+      x-cost: 2 credits per 10 requested results
+  /v1/extract:
+    post:
+      description: "Fetches one public HTML page and extracts its main content. Optional\
+        \ schema requests structured JSON from the configured model. No JavaScript\
+        \ rendering, browser interactions, PDF/OCR or external-provider fallback."
+      operationId: extract
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://www.postgresql.org/about/
+              formats:
+              - markdown
+              - text
+            schema:
+              $ref: "#/components/schemas/extract_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                request_id: example_request
+                data:
+                - url: https://www.postgresql.org/about/
+                  title: About PostgreSQL
+                  description: null
+                  links:
+                    internal: []
+                    external: []
+                  content:
+                    markdown: "# About PostgreSQL"
+                    text: About PostgreSQL
+                usage:
+                  credits: 1
+              schema:
+                $ref: "#/components/schemas/extract_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Turn a page into readable content
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: 1 credit per successful page · 5 with schema
+  /v1/map:
+    post:
+      description: "Discovers page links and same-origin sitemap URLs, including robots.txt\
+        \ directives and nested sitemaps. Accepts a page or sitemap URL. Returns at\
+        \ most 500 URLs; processes at most 5 sitemap documents and 8 total fetches\
+        \ within 45 seconds. Page links can include external URLs; sitemap fetches\
+        \ stay on the exact origin. Results are bounded, not a guaranteed complete\
+        \ site inventory."
+      operationId: map
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://www.postgresql.org/
+            schema:
+              $ref: "#/components/schemas/map_request"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: map
+                  status: pending
+                  credits_reserved: 1
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+              schema:
+                $ref: "#/components/schemas/map_202_response"
+          description: Job accepted
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Discover page and sitemap URLs
+      tags:
+      - Farlook
+      x-scope: map
+      x-cost: 1 credit per job
+  /v1/crawl:
+    post:
+      description: "Follows same-origin links, deduplicates URLs and keeps successful\
+        \ pages when others fail. max_pages limits attempted pages, not guaranteed\
+        \ successes. Stops starting pages after 120 seconds; an in-flight fetch can\
+        \ finish later. Cancellation is checked between pages."
+      operationId: crawl
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://www.postgresql.org/
+              max_pages: 3
+            schema:
+              $ref: "#/components/schemas/crawl_request"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: crawl
+                  status: pending
+                  credits_reserved: 3
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+              schema:
+                $ref: "#/components/schemas/map_202_response"
+          description: Job accepted
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read a bounded set of site pages
+      tags:
+      - Farlook
+      x-scope: crawl
+      x-cost: Reserve max_pages · charge 1 credit per successful page
+  /v1/research:
+    post:
+      description: "Searches for up to 10 source URLs for mini or 20 for pro, then\
+        \ extracts their main text before report generation. The maximum is reserved\
+        \ upfront; unused credits are returned after settlement. Up to four extractions\
+        \ run concurrently within a 120-second source budget. Failed sources are excluded\
+        \ and listed in source_errors; if none succeed, the job fails and its reservation\
+        \ is refunded. The model receives at most 6,000 characters per successful\
+        \ page. evidence_type is extracted_pages. Citation identifiers are checked;\
+        \ this is not independent fact verification or iterative research."
+      operationId: research
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              query: Compare PostgreSQL indexing strategies
+              mode: mini
+            schema:
+              $ref: "#/components/schemas/research_request"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: research
+                  status: pending
+                  credits_reserved: 110
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+              schema:
+                $ref: "#/components/schemas/map_202_response"
+          description: Job accepted
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Generate a source-linked report
+      tags:
+      - Farlook
+      x-scope: research
+      x-cost: 4–110 credits mini · 15–250 credits pro
+  /v1/batch-extract:
+    post:
+      description: Creates a background job for up to 20 unique public URLs. Returns
+        successful pages and individual failures; poll the job for results.
+      operationId: batch_extract
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              urls:
+              - https://www.postgresql.org/about/
+            schema:
+              $ref: "#/components/schemas/batch_extract_request"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: batch_extract
+                  status: pending
+                  credits_reserved: 1
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+              schema:
+                $ref: "#/components/schemas/map_202_response"
+          description: Job accepted
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Extract a list of public pages
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: 1 credit per successful page
+  /v1/jobs:
+    get:
+      description: "Lists jobs belonging to the API key’s workspace, newest first."
+      operationId: jobs
+      parameters:
+      - description: Page size.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: Use next_cursor from the previous response. Newest records first.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          pattern: "^[1-9][0-9]{0,18}$"
+          type: string
+        style: form
+      - description: Filter by operation.
+        explode: true
+        in: query
+        name: type
+        required: false
+        schema:
+          enum:
+          - map
+          - crawl
+          - research
+          - batch_extract
+          type: string
+        style: form
+      - description: Filter by job status.
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          enum:
+          - pending
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                jobs:
+                - id: job_example
+                  type: crawl
+                  status: pending
+                  credits_reserved: 3
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+                next_cursor: null
+              schema:
+                $ref: "#/components/schemas/jobs_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: List background jobs
+      tags:
+      - Farlook
+      x-scope: jobs
+      x-cost: No operation credit charge
+  /v1/jobs/{id}:
+    get:
+      description: "Poll this endpoint until status is succeeded, failed or cancelled.\
+        \ The result field appears after success."
+      operationId: job
+      parameters:
+      - description: "Job ID returned by map, crawl, batch extract or research."
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: crawl
+                  status: pending
+                  credits_reserved: 3
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+              schema:
+                $ref: "#/components/schemas/map_202_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Get a job and its result
+      tags:
+      - Farlook
+      x-scope: jobs
+      x-cost: No operation credit charge
+  /v1/jobs/{id}/cancel:
+    post:
+      description: "Cancels a pending or running job and refunds its reservation when\
+        \ the transition succeeds. An in-flight upstream call may finish, but its\
+        \ result is discarded. Terminal jobs cannot be cancelled."
+      operationId: cancel-job
+      parameters:
+      - description: "Job ID returned by map, crawl, batch extract or research."
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                job:
+                  id: job_example
+                  type: crawl
+                  status: cancelled
+                  credits_reserved: 3
+                  credits_charged: 0
+                  created_at: 2026-09-24T12:00:00+00:00
+                  updated_at: 2026-09-24T12:00:00+00:00
+                cancelled: true
+              schema:
+                $ref: "#/components/schemas/cancel_job_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Cancel a job
+      tags:
+      - Farlook
+      x-scope: jobs
+      x-cost: Successful cancellation refunds the reservation
+  /v1/jobs/{id}/webhook:
+    get:
+      description: Read attempts and delivery status for a job in your workspace.
+      operationId: webhook-status
+      parameters:
+      - description: "Job ID returned by map, crawl, batch extract or research."
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                attempts: 0
+                delivered_at: null
+                failed_at: null
+                next_attempt_at: 2026-12-10T12:00:00Z
+              schema:
+                $ref: "#/components/schemas/webhook_status_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read webhook delivery status
+      tags:
+      - Farlook
+      x-scope: jobs
+      x-cost: No operation credit charge
+    post:
+      description: "Register one public HTTPS callback per job. A terminal job is\
+        \ delivered with a signed status notification, with up to five attempts."
+      operationId: register-webhook
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      - description: "Job ID returned by map, crawl, batch extract or research."
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://example.com/farlook-webhook
+              secret: replace-with-your-own-random-signing-secret
+            schema:
+              $ref: "#/components/schemas/register_webhook_request"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              example:
+                attempts: 0
+                delivered_at: null
+                failed_at: null
+                next_attempt_at: 2026-12-10T12:00:00Z
+              schema:
+                $ref: "#/components/schemas/webhook_status_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Register a completion webhook
+      tags:
+      - Farlook
+      x-scope: jobs
+      x-cost: No operation credit charge
+  /v1/usage:
+    get:
+      description: "Returns the current credit balance, plan and USD balance in integer\
+        \ cents. The workspace is determined by the API key."
+      operationId: usage
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                credits: 1000
+                currency: USD
+                usd_balance_cents: 0
+                plan: free
+              schema:
+                $ref: "#/components/schemas/usage_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read your workspace balance
+      tags:
+      - Farlook
+      x-scope: usage
+      x-cost: No operation credit charge
+  /v1/logs:
+    get:
+      description: "Returns workspace request records, newest first. Paginate using\
+        \ next_cursor."
+      operationId: logs
+      parameters:
+      - description: Page size.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: Use next_cursor from the previous response. Newest records first.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          pattern: "^[1-9][0-9]{0,18}$"
+          type: string
+        style: form
+      - description: Filter by billed operation.
+        explode: true
+        in: query
+        name: operation
+        required: false
+        schema:
+          enum:
+          - search_basic
+          - search_advanced
+          - extract
+          - map
+          - crawl
+          - research
+          - batch_extract
+          type: string
+        style: form
+      - description: Filter by HTTP status.
+        explode: true
+        in: query
+        name: status_code
+        required: false
+        schema:
+          maximum: 599
+          minimum: 100
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                logs: []
+                next_cursor: null
+              schema:
+                $ref: "#/components/schemas/logs_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: List request logs
+      tags:
+      - Farlook
+      x-scope: logs
+      x-cost: No operation credit charge
+components:
+  schemas:
+    search_200_response_results_inner:
+      example:
+        score: 0.8008281904610115
+        engine: engine
+        title: title
+        url: https://openapi-generator.tech
+        content: content
+      properties:
+        title:
+          type: string
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        content:
+          type: string
+        engine:
+          type: string
+        score:
+          type: number
+      required:
+      - content
+      - engine
+      - score
+      - title
+      - url
+      type: object
+    extract_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        include_raw_html:
+          default: false
+          description: "Also return the fetched, untrusted original HTML under raw_html.\
+            \ Never render it directly."
+          type: boolean
+        schema:
+          description: "Optional bounded JSON Schema (object, arrays and primitive\
+            \ types; no external references)."
+          type: object
+      required:
+      - url
+      type: object
+    map_202_response:
+      example:
+        job:
+          result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+      properties:
+        job:
+          $ref: "#/components/schemas/map_202_response_job"
+      required:
+      - job
+      type: object
+    extract_200_response_data_inner:
+      example:
+        description: description
+        json: "{}"
+        links:
+          internal:
+          - href: https://openapi-generator.tech
+            text: text
+          - href: https://openapi-generator.tech
+            text: text
+          external:
+          - href: https://openapi-generator.tech
+            text: text
+          - href: https://openapi-generator.tech
+            text: text
+        title: title
+        raw_html: raw_html
+        url: https://openapi-generator.tech
+        content:
+          markdown: markdown
+          html: html
+          text: text
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        title:
+          nullable: true
+          type: string
+        description:
+          nullable: true
+          type: string
+        links:
+          $ref: "#/components/schemas/extract_200_response_data_inner_links"
+        content:
+          $ref: "#/components/schemas/search_200_response_content"
+        raw_html:
+          type: string
+        json:
+          type: object
+      required:
+      - content
+      - description
+      - links
+      - title
+      - url
+      type: object
+    extract_200_response:
+      example:
+        data:
+        - description: description
+          json: "{}"
+          links:
+            internal:
+            - href: https://openapi-generator.tech
+              text: text
+            - href: https://openapi-generator.tech
+              text: text
+            external:
+            - href: https://openapi-generator.tech
+              text: text
+            - href: https://openapi-generator.tech
+              text: text
+          title: title
+          raw_html: raw_html
+          url: https://openapi-generator.tech
+          content:
+            markdown: markdown
+            html: html
+            text: text
+        - description: description
+          json: "{}"
+          links:
+            internal:
+            - href: https://openapi-generator.tech
+              text: text
+            - href: https://openapi-generator.tech
+              text: text
+            external:
+            - href: https://openapi-generator.tech
+              text: text
+            - href: https://openapi-generator.tech
+              text: text
+          title: title
+          raw_html: raw_html
+          url: https://openapi-generator.tech
+          content:
+            markdown: markdown
+            html: html
+            text: text
+        usage:
+          credits: 6
+        request_id: request_id
+      properties:
+        request_id:
+          type: string
+        data:
+          items:
+            $ref: "#/components/schemas/extract_200_response_data_inner"
+          type: array
+        usage:
+          $ref: "#/components/schemas/search_200_response_usage"
+      required:
+      - data
+      - request_id
+      - usage
+      type: object
+    extract_200_response_data_inner_links:
+      example:
+        internal:
+        - href: https://openapi-generator.tech
+          text: text
+        - href: https://openapi-generator.tech
+          text: text
+        external:
+        - href: https://openapi-generator.tech
+          text: text
+        - href: https://openapi-generator.tech
+          text: text
+      properties:
+        internal:
+          items:
+            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+          type: array
+        external:
+          items:
+            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+          type: array
+      required:
+      - external
+      - internal
+      type: object
+    webhook_status_200_response:
+      example:
+        next_attempt_at: next_attempt_at
+        failed_at: failed_at
+        delivered_at: delivered_at
+        attempts: 0
+      properties:
+        attempts:
+          type: integer
+        delivered_at:
+          nullable: true
+          type: string
+        failed_at:
+          nullable: true
+          type: string
+        next_attempt_at:
+          type: string
+      required:
+      - attempts
+      - delivered_at
+      - failed_at
+      - next_attempt_at
+      type: object
+    cancel_job_200_response:
+      example:
+        cancelled: true
+        job:
+          result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+      properties:
+        job:
+          $ref: "#/components/schemas/map_202_response_job"
+        cancelled:
+          type: boolean
+      required:
+      - cancelled
+      - job
+      type: object
+    map_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - url
+      type: object
+    search_200_response_usage:
+      example:
+        credits: 6
+      properties:
+        credits:
+          type: integer
+      required:
+      - credits
+      type: object
+    usage_200_response:
+      example:
+        credits: 0
+        currency: USD
+        usd_balance_cents: 6
+        plan: plan
+      properties:
+        credits:
+          type: integer
+        currency:
+          enum:
+          - USD
+          type: string
+        usd_balance_cents:
+          type: integer
+        plan:
+          type: string
+      required:
+      - credits
+      - currency
+      - plan
+      - usd_balance_cents
+      type: object
+    search_request:
+      properties:
+        query:
+          description: Nonempty search query.
+          minLength: 1
+          type: string
+        search_depth:
+          default: basic
+          enum:
+          - basic
+          - advanced
+          type: string
+        max_results:
+          default: 10
+          description: Maximum number of results.
+          maximum: 20
+          minimum: 1
+          type: integer
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - query
+      type: object
+    search_200_response_content:
+      description: Only requested formats are present.
+      example:
+        markdown: markdown
+        html: html
+        text: text
+      properties:
+        markdown:
+          type: string
+        text:
+          type: string
+        html:
+          type: string
+      type: object
+    search_200_response:
+      example:
+        usage:
+          credits: 6
+        request_id: request_id
+        results:
+        - score: 0.8008281904610115
+          engine: engine
+          title: title
+          url: https://openapi-generator.tech
+          content: content
+        - score: 0.8008281904610115
+          engine: engine
+          title: title
+          url: https://openapi-generator.tech
+          content: content
+        content:
+          markdown: markdown
+          html: html
+          text: text
+      properties:
+        request_id:
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/search_200_response_results_inner"
+          type: array
+        content:
+          $ref: "#/components/schemas/search_200_response_content"
+        usage:
+          $ref: "#/components/schemas/search_200_response_usage"
+      required:
+      - content
+      - request_id
+      - results
+      - usage
+      type: object
+    extract_200_response_data_inner_links_internal_inner:
+      example:
+        href: https://openapi-generator.tech
+        text: text
+      properties:
+        href:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        text:
+          description: "Anchor text, falling back to aria-label then image alt text;\
+            \ at most 1,000 characters. Empty if no label is available. For duplicate\
+            \ URLs the first nonempty label is used."
+          type: string
+      required:
+      - href
+      type: object
+    crawl_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        max_pages:
+          default: 10
+          maximum: 20
+          minimum: 1
+          type: integer
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        include_raw_html:
+          default: false
+          description: "Also return the fetched, untrusted original HTML under raw_html.\
+            \ Never render it directly."
+          type: boolean
+      required:
+      - url
+      type: object
+    logs_200_response:
+      example:
+        next_cursor: next_cursor
+        logs:
+        - duration_ms: 1
+          status_code: 0
+          credits: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          request_id: request_id
+          operation: operation
+        - duration_ms: 1
+          status_code: 0
+          credits: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          request_id: request_id
+          operation: operation
+      properties:
+        logs:
+          items:
+            $ref: "#/components/schemas/logs_200_response_logs_inner"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - logs
+      - next_cursor
+      type: object
+    research_request:
+      properties:
+        query:
+          description: Nonempty search query.
+          maxLength: 4000
+          minLength: 1
+          type: string
+        mode:
+          default: mini
+          enum:
+          - mini
+          - pro
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - query
+      type: object
+    logs_200_response_logs_inner:
+      example:
+        duration_ms: 1
+        status_code: 0
+        credits: 6
+        created_at: 2000-01-23T04:56:07.000+00:00
+        request_id: request_id
+        operation: operation
+      properties:
+        request_id:
+          type: string
+        operation:
+          type: string
+        status_code:
+          type: integer
+        credits:
+          type: integer
+        duration_ms:
+          type: integer
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - credits
+      - duration_ms
+      - operation
+      - request_id
+      - status_code
+      type: object
+    register_webhook_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        secret:
+          maxLength: 128
+          minLength: 32
+          type: string
+      required:
+      - secret
+      - url
+      type: object
+    jobs_200_response:
+      example:
+        next_cursor: next_cursor
+        jobs:
+        - result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+        - result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+      properties:
+        jobs:
+          items:
+            $ref: "#/components/schemas/map_202_response_job"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - jobs
+      - next_cursor
+      type: object
+    map_202_response_job:
+      example:
+        result:
+          key: ""
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        credits_reserved: 0
+        credits_charged: 6
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        type: map
+        error: error
+        status: pending
+      properties:
+        id:
+          type: string
+        type:
+          enum:
+          - map
+          - crawl
+          - research
+          - batch_extract
+          type: string
+        status:
+          enum:
+          - pending
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          type: string
+        credits_reserved:
+          type: integer
+        credits_charged:
+          type: integer
+        created_at:
+          format: date-time
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+        result:
+          additionalProperties: true
+          description: Present after success. The result shape depends on job type.
+          type: object
+        error:
+          description: Present when the job has an error.
+          type: string
+      required:
+      - created_at
+      - credits_charged
+      - credits_reserved
+      - id
+      - status
+      - type
+      - updated_at
+      type: object
+    batch_extract_request:
+      properties:
+        urls:
+          items:
+            description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+              credentials are rejected.
+            format: uri
+            type: string
+          maxItems: 20
+          minItems: 1
+          type: array
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        include_raw_html:
+          default: false
+          description: "Also return the fetched, untrusted original HTML under raw_html.\
+            \ Never render it directly."
+          type: boolean
+      required:
+      - urls
+      type: object
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+

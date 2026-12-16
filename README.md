@@ -1,20 +1,12 @@
 <p align="center">
-  <a href="https://farlook.dev"><img src="https://raw.githubusercontent.com/farlookhq/farlook-csharp/main/banner.png" width="100%" alt="Farlook"></a>
+  <a href="https://farlook.dev"><img src="banner.png" width="100%" alt="Farlook for C#"></a>
 </p>
-
-<h1 align="center">Farlook for C#</h1>
 
 <p align="center">Search the web, extract clean Markdown and generate reports with cited sources.</p>
 
 <p align="center">
-  <img alt="Farlook: SDK" src="https://img.shields.io/badge/Farlook-SDK-315bff?style=flat-square&amp;labelColor=101830">
-  <img alt="Requires: .NET 8" src="https://img.shields.io/badge/Requires-.NET%208-273663?style=flat-square&amp;labelColor=101830">
-  <a href="https://farlook.dev/dashboard/keys"><img alt="Get an API key" src="https://img.shields.io/badge/Get_an_API_key-315bff?style=flat-square"></a>
+  <strong>.NET 8</strong> &nbsp;·&nbsp; <a href="#install">Quickstart</a> &nbsp;·&nbsp; <a href="docs/FarlookApi.md">Client reference</a> &nbsp;·&nbsp; <a href="https://farlook.dev/docs/search">API docs</a> &nbsp;·&nbsp; <a href="https://github.com/farlookhq/farlook-csharp/releases">Releases</a> &nbsp;·&nbsp; <a href="https://farlook.dev/docs/sdks">All SDKs</a>
 </p>
-
-<p align="center"><a href="#install">Quickstart</a> &nbsp;·&nbsp; <a href="docs/FarlookApi.md">Client reference</a> &nbsp;·&nbsp; <a href="https://farlook.dev/docs/search">API docs</a> &nbsp;·&nbsp; <a href="https://github.com/farlookhq/farlook-csharp/releases">Releases</a> &nbsp;·&nbsp; <a href="https://farlook.dev/docs/sdks">All SDKs</a></p>
-
----
 
 ## Install
 
@@ -93,8 +85,6 @@ For retries of the same submission, reuse its `Idempotency-Key` and keep the pay
 Use a fresh key for a new submission. [Error reference](https://farlook.dev/docs/errors)
 
 </details>
-
----
 
 <p align="center">
   <a href="https://farlook.dev">Farlook</a> · <a href="https://farlook.dev/pricing">Pricing</a> · <a href="https://github.com/farlookhq/farlook-csharp/issues">Report an issue</a> · <a href="https://github.com/farlookhq">More integrations</a>

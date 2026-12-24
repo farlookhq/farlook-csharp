@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Farlook API
-  version: 0.1.0
+  version: 0.2.0
 servers:
 - url: https://farlook.invalid
 security:
@@ -9,9 +9,8 @@ security:
 paths:
   /v1/search:
     post:
-      description: Returns ranked search results and formatted search excerpts. Basic
-        and advanced use the same backend. Requested results are billed in blocks
-        of ten.
+      description: Returns up to 10 ranked search results and formatted excerpts.
+        Basic and advanced use the same backend and price.
       operationId: search
       parameters:
       - description: Use a unique key per logical operation and reuse it for retries
@@ -80,12 +79,16 @@ paths:
       tags:
       - Farlook
       x-scope: search
-      x-cost: 2 credits per 10 requested results
+      x-cost: 2 credits per request
   /v1/extract:
     post:
-      description: "Fetches one public HTML page and extracts its main content. Optional\
-        \ schema requests structured JSON from the configured model. No JavaScript\
-        \ rendering, browser interactions, PDF/OCR or external-provider fallback."
+      description: "Extracts a public page or supported document, including PDFs with\
+        \ a text layer. A configured renderer can retry dynamic pages. Optional schema\
+        \ requests structured JSON after extraction. Browser actions and OCR are unavailable.\
+        \ Set snapshotAsOf for archive-only extraction with optional summary and highlights.\
+        \ All plans use the same credit rates. The maximum cost is reserved upfront.\
+        \ Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits\
+        \ for the final cost."
       operationId: extract
       parameters:
       - description: Use a unique key per logical operation and reuse it for retries
@@ -158,7 +161,9 @@ paths:
       tags:
       - Farlook
       x-scope: extract
-      x-cost: 1 credit per successful page · 5 with schema
+      x-cost: "1 credit per successful page · 5 with schema · With snapshotAsOf: 1\
+        \ credit per successful archived URL · +1 for AI summaries, structured JSON\
+        \ or semantic highlights (once per page)"
   /v1/map:
     post:
       description: "Discovers page links and same-origin sitemap URLs, including robots.txt\
@@ -306,10 +311,10 @@ paths:
       x-cost: Reserve max_pages · charge 1 credit per successful page
   /v1/research:
     post:
-      description: "Searches for up to 10 source URLs for mini or 20 for pro, then\
-        \ extracts their main text before report generation. The maximum is reserved\
-        \ upfront; unused credits are returned after settlement. Up to four extractions\
-        \ run concurrently within a 120-second source budget. Failed sources are excluded\
+      description: "Searches for up to 10 source URLs in either mode, then extracts\
+        \ their main text before report generation. The maximum is reserved upfront;\
+        \ unused credits are returned after settlement. Up to four extractions run\
+        \ concurrently within a 120-second source budget. Failed sources are excluded\
         \ and listed in source_errors; if none succeed, the job fails and its reservation\
         \ is refunded. The model receives at most 6,000 characters per successful\
         \ page. evidence_type is extracted_pages. Citation identifiers are checked;\
@@ -379,7 +384,7 @@ paths:
       tags:
       - Farlook
       x-scope: research
-      x-cost: 4–110 credits mini · 15–250 credits pro
+      x-cost: 4-110 credits mini · 15-250 credits pro
   /v1/batch-extract:
     post:
       description: Creates a background job for up to 20 unique public URLs. Returns
@@ -404,6 +409,7 @@ paths:
             example:
               urls:
               - https://www.postgresql.org/about/
+              - https://www.postgresql.org/docs/
             schema:
               $ref: "#/components/schemas/batch_extract_request"
         required: true
@@ -416,7 +422,7 @@ paths:
                   id: job_example
                   type: batch_extract
                   status: pending
-                  credits_reserved: 1
+                  credits_reserved: 2
                   credits_charged: 0
                   created_at: 2026-09-24T12:00:00+00:00
                   updated_at: 2026-09-24T12:00:00+00:00
@@ -787,6 +793,52 @@ paths:
       - Farlook
       x-scope: jobs
       x-cost: No operation credit charge
+  /v1/auth/status:
+    get:
+      description: Verify an active workspace API key and list its permissions. Credits
+        are null without the usage scope.
+      operationId: auth-status
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                authenticated: true
+                scopes:
+                - search
+                key_expires_at: null
+                credits: null
+              schema:
+                $ref: "#/components/schemas/auth_status_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Check your API key
+      tags:
+      - Farlook
+      x-scope: any
+      x-cost: No operation credit charge
   /v1/usage:
     get:
       description: "Returns the current credit balance, plan and USD balance in integer\
@@ -802,6 +854,9 @@ paths:
                 currency: USD
                 usd_balance_cents: 0
                 plan: free
+                key_expires_at: null
+                key_credit_limit: 500
+                key_credits_used: 25
               schema:
                 $ref: "#/components/schemas/usage_200_response"
           description: Success
@@ -872,6 +927,10 @@ paths:
           - crawl
           - research
           - batch_extract
+          - website_to_markdown
+          - ai_readiness
+          - rewind
+          - contents
           type: string
         style: form
       - description: Filter by HTTP status.
@@ -921,70 +980,461 @@ paths:
       - Farlook
       x-scope: logs
       x-cost: No operation credit charge
+  /v1/monitors:
+    get:
+      description: "Read schedules and their latest check status, ordered by URL."
+      operationId: monitors
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                monitors:
+                - id: 0123456789abcdef0123456789abcdef
+                  url: https://www.postgresql.org/docs/
+                  interval_seconds: 3600
+                  max_pages: 1
+                  channels: []
+                  status: pending
+                  checked_at: null
+                  next_check_at: 2026-12-18T12:00:00Z
+                  failures: 0
+                  last_change: null
+              schema:
+                $ref: "#/components/schemas/monitors_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: List workspace monitors
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: No operation credit charge
+    post:
+      description: Create up to 10 schedules per workspace. Identical settings return
+        the existing monitor. Failed checks are free.
+      operationId: create-monitor
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://www.postgresql.org/docs/
+              interval_seconds: 3600
+            schema:
+              $ref: "#/components/schemas/create_monitor_request"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              example:
+                monitor:
+                  id: 0123456789abcdef0123456789abcdef
+                  url: https://www.postgresql.org/docs/
+                  interval_seconds: 3600
+                  max_pages: 1
+                  channels: []
+                  status: pending
+                  checked_at: null
+                  next_check_at: 2026-12-18T12:00:00Z
+                  failures: 0
+                  last_change: null
+              schema:
+                $ref: "#/components/schemas/create_monitor_201_response"
+          description: New schedule created
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Different settings for this URL or workspace limit reached.
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+        "200":
+          content:
+            application/json:
+              example:
+                monitor:
+                  id: 0123456789abcdef0123456789abcdef
+                  url: https://www.postgresql.org/docs/
+                  interval_seconds: 3600
+                  max_pages: 1
+                  channels: []
+                  status: pending
+                  checked_at: null
+                  next_check_at: 2026-12-18T12:00:00Z
+                  failures: 0
+                  last_change: null
+              schema:
+                $ref: "#/components/schemas/create_monitor_201_response"
+          description: Existing schedule
+      summary: Schedule page or site checks
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: "1 credit per successful page check, including the baseline and unchanged\
+        \ pages"
+  /v1/monitors/{id}:
+    delete:
+      description: "Permanently delete the schedule, snapshots, history and pending\
+        \ notifications."
+      operationId: stop-monitor
+      parameters:
+      - description: Monitor ID returned by creation or listing.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                stopped: 0123456789abcdef0123456789abcdef
+              schema:
+                $ref: "#/components/schemas/stop_monitor_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Stop a monitor and delete its history
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: No operation credit charge
+    get:
+      description: "Read the latest status, alert channels and discovered page schedules\
+        \ for a workspace monitor."
+      operationId: get-monitor
+      parameters:
+      - description: Monitor ID returned by creation or listing.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                monitor:
+                  id: 0123456789abcdef0123456789abcdef
+                  url: https://www.postgresql.org/docs/
+                  interval_seconds: 3600
+                  max_pages: 1
+                  channels: []
+                  status: pending
+                  checked_at: null
+                  next_check_at: 2026-12-18T12:00:00Z
+                  failures: 0
+                  last_change: null
+              schema:
+                $ref: "#/components/schemas/get_monitor_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Inspect a monitor and its pages
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: No operation credit charge
+  /v1/monitors/{id}/history:
+    get:
+      description: "Read up to 50 changes per page from the last 365 days, newest\
+        \ first. Use next_before for older changes."
+      operationId: monitor-history
+      parameters:
+      - description: Monitor ID returned by creation or listing.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+        style: simple
+      - description: Exclusive cursor from next_before.
+        explode: true
+        in: query
+        name: before
+        required: false
+        schema:
+          minimum: 1
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                changes: []
+                next_before: null
+              schema:
+                $ref: "#/components/schemas/monitor_history_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read change history and alert status
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: No operation credit charge
+  /v1/contents:
+    post:
+      description: Read up to ten known URLs by a UTC cutoff. Normalized duplicates
+        count once. Check statuses for missing pages. Never contacts the live site.
+        All plans use the same credit rates. The maximum cost is reserved upfront.
+        Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits
+        for the final cost.
+      operationId: contents
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              ids:
+              - https://farlook.example/
+              snapshotAsOf: 2025-01-01
+            schema:
+              $ref: "#/components/schemas/contents_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                requestId: example
+                usage:
+                  credits: 1
+                results:
+                - id: https://farlook.example/
+                  url: https://farlook.example/
+                  capturedAt: 2024-08-12T12:00:00.000Z
+                statuses:
+                - id: https://farlook.example/
+                  status: success
+              schema:
+                $ref: "#/components/schemas/contents_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read archived pages
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: "1 credit per successful archived URL · +1 for AI summaries, structured\
+        \ JSON or semantic highlights (once per page)"
+  /v1/rewind:
+    post:
+      description: "Read one archived URL with snapshotAsOf. For diff add compareAsOf\
+        \ and formats [\"diff\"]. For recent capture dates use formats [\"timeline\"\
+        ] alone. Coverage is limited to the three latest eligible collections per\
+        \ cutoff. All plans use the same credit rates. The maximum cost is reserved\
+        \ upfront. Missing pages are free. Local fallbacks have no AI surcharge. See\
+        \ usage.credits for the final cost."
+      operationId: rewind
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              url: https://farlook.example/
+              snapshotAsOf: 2025-01-01
+            schema:
+              $ref: "#/components/schemas/rewind_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                request_id: example
+                usage:
+                  credits: 1
+                url: https://farlook.example/
+                captured_at: 2024-08-12T12:00:00.000Z
+                markdown: "# Search the web."
+              schema:
+                $ref: "#/components/schemas/rewind_200_response"
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Inspect page history
+      tags:
+      - Farlook
+      x-scope: extract
+      x-cost: "1 credit per timeline · 2 per comparison · 1 credit per successful\
+        \ archived URL · +1 for AI summaries, structured JSON or semantic highlights\
+        \ (once per page)"
 components:
   schemas:
-    search_200_response_results_inner:
-      example:
-        score: 0.8008281904610115
-        engine: engine
-        title: title
-        url: https://openapi-generator.tech
-        content: content
-      properties:
-        title:
-          type: string
-        url:
-          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
-            credentials are rejected.
-          format: uri
-          type: string
-        content:
-          type: string
-        engine:
-          type: string
-        score:
-          type: number
-      required:
-      - content
-      - engine
-      - score
-      - title
-      - url
-      type: object
-    extract_request:
-      properties:
-        url:
-          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
-            credentials are rejected.
-          format: uri
-          type: string
-        formats:
-          default:
-          - markdown
-          description: "Representations returned under content. HTML is sanitized\
-            \ main-content HTML, not the original page."
-          items:
-            enum:
-            - markdown
-            - text
-            - html
-            type: string
-          maxItems: 3
-          minItems: 1
-          type: array
-          uniqueItems: true
-        include_raw_html:
-          default: false
-          description: "Also return the fetched, untrusted original HTML under raw_html.\
-            \ Never render it directly."
-          type: boolean
-        schema:
-          description: "Optional bounded JSON Schema (object, arrays and primitive\
-            \ types; no external references)."
-          type: object
-      required:
-      - url
-      type: object
     map_202_response:
       example:
         job:
@@ -1004,28 +1454,130 @@ components:
       required:
       - job
       type: object
-    extract_200_response_data_inner:
+    get_monitor_200_response_monitor_pages_inner:
       example:
-        description: description
-        json: "{}"
-        links:
-          internal:
-          - href: https://openapi-generator.tech
-            text: text
-          - href: https://openapi-generator.tech
-            text: text
-          external:
-          - href: https://openapi-generator.tech
-            text: text
-          - href: https://openapi-generator.tech
-            text: text
-        title: title
-        raw_html: raw_html
+        checked_at: checked_at
+        failures: 5
+        due_at: due_at
         url: https://openapi-generator.tech
-        content:
-          markdown: markdown
-          html: html
-          text: text
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        checked_at:
+          nullable: true
+          type: string
+        due_at:
+          type: string
+        failures:
+          type: integer
+      required:
+      - checked_at
+      - due_at
+      - failures
+      - url
+      type: object
+    monitors_200_response_monitors_inner:
+      example:
+        checked_at: checked_at
+        failures: 1
+        channels:
+        - email
+        - email
+        last_change: "{}"
+        interval_seconds: 7195
+        next_check_at: next_check_at
+        id: id
+        max_pages: 301
+        url: https://openapi-generator.tech
+        status: status
+      properties:
+        id:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        interval_seconds:
+          default: 3600
+          maximum: 86400
+          minimum: 300
+          type: integer
+        max_pages:
+          default: 1
+          description: Include the starting URL. Set above 1 to discover same-origin
+            links.
+          maximum: 500
+          minimum: 1
+          type: integer
+        channels:
+          items:
+            enum:
+            - email
+            - slack
+            - webhook
+            type: string
+          type: array
+        status:
+          type: string
+        checked_at:
+          nullable: true
+          type: string
+        next_check_at:
+          type: string
+        failures:
+          type: integer
+        last_change:
+          nullable: true
+          type: object
+      required:
+      - channels
+      - checked_at
+      - failures
+      - id
+      - interval_seconds
+      - last_change
+      - max_pages
+      - next_check_at
+      - status
+      - url
+      type: object
+    create_monitor_request_alerts_webhook:
+      properties:
+        url:
+          description: Public HTTPS endpoint.
+          format: uri
+          type: string
+        secret:
+          description: "Random signing secret, 32-128 bytes."
+          maxLength: 128
+          minLength: 32
+          type: string
+          writeOnly: true
+      required:
+      - secret
+      - url
+      type: object
+    contents_200_response_results_inner:
+      example:
+        summary: ""
+        highlightsSource: highlightsSource
+        highlights:
+        - highlights
+        - highlights
+        author: author
+        capturedAt: capturedAt
+        publishedDate: publishedDate
+        id: id
+        text: text
+        title: title
+        summarySource: summarySource
+        sample: true
+        url: https://openapi-generator.tech
       properties:
         url:
           description: Public HTTP(S) page URL. Private/reserved addresses and embedded
@@ -1035,29 +1587,122 @@ components:
         title:
           nullable: true
           type: string
-        description:
+        author:
           nullable: true
           type: string
-        links:
-          $ref: "#/components/schemas/extract_200_response_data_inner_links"
-        content:
-          $ref: "#/components/schemas/search_200_response_content"
-        raw_html:
+        publishedDate:
+          nullable: true
           type: string
-        json:
-          type: object
+        summary:
+          description: "Plain text, a validated structured object or null when structured\
+            \ output is unavailable."
+        summarySource:
+          type: string
+        highlights:
+          items:
+            type: string
+          type: array
+        highlightsSource:
+          type: string
+        sample:
+          type: boolean
+        id:
+          type: string
+        text:
+          type: string
+        capturedAt:
+          type: string
       required:
-      - content
-      - description
-      - links
-      - title
+      - capturedAt
+      - id
       - url
+      type: object
+    contents_200_response:
+      example:
+        requestId: requestId
+        usage:
+          credits: 6
+        statuses:
+        - id: id
+          source: source
+          error:
+            tag: tag
+            httpStatusCode: 0
+          status: status
+        - id: id
+          source: source
+          error:
+            tag: tag
+            httpStatusCode: 0
+          status: status
+        results:
+        - summary: ""
+          highlightsSource: highlightsSource
+          highlights:
+          - highlights
+          - highlights
+          author: author
+          capturedAt: capturedAt
+          publishedDate: publishedDate
+          id: id
+          text: text
+          title: title
+          summarySource: summarySource
+          sample: true
+          url: https://openapi-generator.tech
+        - summary: ""
+          highlightsSource: highlightsSource
+          highlights:
+          - highlights
+          - highlights
+          author: author
+          capturedAt: capturedAt
+          publishedDate: publishedDate
+          id: id
+          text: text
+          title: title
+          summarySource: summarySource
+          sample: true
+          url: https://openapi-generator.tech
+      properties:
+        requestId:
+          type: string
+        usage:
+          $ref: "#/components/schemas/search_200_response_usage"
+        results:
+          items:
+            $ref: "#/components/schemas/contents_200_response_results_inner"
+          type: array
+        statuses:
+          items:
+            $ref: "#/components/schemas/contents_200_response_statuses_inner"
+          type: array
+      required:
+      - requestId
+      - results
+      - statuses
+      - usage
       type: object
     extract_200_response:
       example:
         data:
-        - description: description
+        - summary: ""
+          highlightsSource: highlightsSource
+          author: author
+          description: description
+          title: title
+          summarySource: summarySource
+          sample: true
+          url: https://openapi-generator.tech
+          content:
+            markdown: markdown
+            html: html
+            text: text
+          highlights:
+          - highlights
+          - highlights
           json: "{}"
+          capturedAt: capturedAt
           links:
             internal:
             - href: https://openapi-generator.tech
@@ -1069,15 +1714,25 @@ components:
               text: text
             - href: https://openapi-generator.tech
               text: text
-          title: title
+          publishedDate: publishedDate
           raw_html: raw_html
+        - summary: ""
+          highlightsSource: highlightsSource
+          author: author
+          description: description
+          title: title
+          summarySource: summarySource
+          sample: true
           url: https://openapi-generator.tech
           content:
             markdown: markdown
             html: html
             text: text
-        - description: description
+          highlights:
+          - highlights
+          - highlights
           json: "{}"
+          capturedAt: capturedAt
           links:
             internal:
             - href: https://openapi-generator.tech
@@ -1089,13 +1744,8 @@ components:
               text: text
             - href: https://openapi-generator.tech
               text: text
-          title: title
+          publishedDate: publishedDate
           raw_html: raw_html
-          url: https://openapi-generator.tech
-          content:
-            markdown: markdown
-            html: html
-            text: text
         usage:
           credits: 6
         request_id: request_id
@@ -1113,30 +1763,83 @@ components:
       - request_id
       - usage
       type: object
-    extract_200_response_data_inner_links:
+    rewind_200_response:
       example:
-        internal:
-        - href: https://openapi-generator.tech
-          text: text
-        - href: https://openapi-generator.tech
-          text: text
-        external:
-        - href: https://openapi-generator.tech
-          text: text
-        - href: https://openapi-generator.tech
-          text: text
+        summary: ""
+        highlightsSource: highlightsSource
+        author: author
+        usage:
+          credits: 6
+        captured_at: captured_at
+        diff: diff
+        title: title
+        summarySource: summarySource
+        sample: true
+        url: https://openapi-generator.tech
+        highlights:
+        - highlights
+        - highlights
+        markdown: markdown
+        timeline:
+        - timeline
+        - timeline
+        html: html
+        from: from
+        publishedDate: publishedDate
+        to: to
+        request_id: request_id
       properties:
-        internal:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        title:
+          nullable: true
+          type: string
+        author:
+          nullable: true
+          type: string
+        publishedDate:
+          nullable: true
+          type: string
+        summary:
+          description: "Plain text, a validated structured object or null when structured\
+            \ output is unavailable."
+        summarySource:
+          type: string
+        highlights:
           items:
-            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+            type: string
           type: array
-        external:
+        highlightsSource:
+          type: string
+        sample:
+          type: boolean
+        request_id:
+          type: string
+        usage:
+          $ref: "#/components/schemas/search_200_response_usage"
+        markdown:
+          type: string
+        html:
+          type: string
+        captured_at:
+          type: string
+        diff:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        timeline:
           items:
-            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+            type: string
           type: array
       required:
-      - external
-      - internal
+      - request_id
+      - url
+      - usage
       type: object
     webhook_status_200_response:
       example:
@@ -1161,68 +1864,14 @@ components:
       - failed_at
       - next_attempt_at
       type: object
-    cancel_job_200_response:
-      example:
-        cancelled: true
-        job:
-          result:
-            key: ""
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          credits_reserved: 0
-          credits_charged: 6
-          created_at: 2000-01-23T04:56:07.000+00:00
-          id: id
-          type: map
-          error: error
-          status: pending
-      properties:
-        job:
-          $ref: "#/components/schemas/map_202_response_job"
-        cancelled:
-          type: boolean
-      required:
-      - cancelled
-      - job
-      type: object
-    map_request:
-      properties:
-        url:
-          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
-            credentials are rejected.
-          format: uri
-          type: string
-        formats:
-          default:
-          - markdown
-          description: "Representations returned under content. HTML is sanitized\
-            \ main-content HTML, not the original page."
-          items:
-            enum:
-            - markdown
-            - text
-            - html
-            type: string
-          maxItems: 3
-          minItems: 1
-          type: array
-          uniqueItems: true
-      required:
-      - url
-      type: object
-    search_200_response_usage:
-      example:
-        credits: 6
-      properties:
-        credits:
-          type: integer
-      required:
-      - credits
-      type: object
     usage_200_response:
       example:
         credits: 0
+        key_expires_at: 2000-01-23T04:56:07.000+00:00
         currency: USD
         usd_balance_cents: 6
+        key_credits_used: 5
+        key_credit_limit: 1
         plan: plan
       properties:
         credits:
@@ -1235,61 +1884,26 @@ components:
           type: integer
         plan:
           type: string
+        key_expires_at:
+          format: date-time
+          nullable: true
+          type: string
+        key_credit_limit:
+          description: "Lifetime credit limit, or null for unlimited keys."
+          nullable: true
+          type: integer
+        key_credits_used:
+          description: Includes pending reservations. Null for unlimited keys.
+          nullable: true
+          type: integer
       required:
       - credits
       - currency
+      - key_credit_limit
+      - key_credits_used
+      - key_expires_at
       - plan
       - usd_balance_cents
-      type: object
-    search_request:
-      properties:
-        query:
-          description: Nonempty search query.
-          minLength: 1
-          type: string
-        search_depth:
-          default: basic
-          enum:
-          - basic
-          - advanced
-          type: string
-        max_results:
-          default: 10
-          description: Maximum number of results.
-          maximum: 20
-          minimum: 1
-          type: integer
-        formats:
-          default:
-          - markdown
-          description: "Representations returned under content. HTML is sanitized\
-            \ main-content HTML, not the original page."
-          items:
-            enum:
-            - markdown
-            - text
-            - html
-            type: string
-          maxItems: 3
-          minItems: 1
-          type: array
-          uniqueItems: true
-      required:
-      - query
-      type: object
-    search_200_response_content:
-      description: Only requested formats are present.
-      example:
-        markdown: markdown
-        html: html
-        text: text
-      properties:
-        markdown:
-          type: string
-        text:
-          type: string
-        html:
-          type: string
       type: object
     search_200_response:
       example:
@@ -1346,41 +1960,6 @@ components:
       required:
       - href
       type: object
-    crawl_request:
-      properties:
-        url:
-          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
-            credentials are rejected.
-          format: uri
-          type: string
-        max_pages:
-          default: 10
-          maximum: 20
-          minimum: 1
-          type: integer
-        formats:
-          default:
-          - markdown
-          description: "Representations returned under content. HTML is sanitized\
-            \ main-content HTML, not the original page."
-          items:
-            enum:
-            - markdown
-            - text
-            - html
-            type: string
-          maxItems: 3
-          minItems: 1
-          type: array
-          uniqueItems: true
-        include_raw_html:
-          default: false
-          description: "Also return the fetched, untrusted original HTML under raw_html.\
-            \ Never render it directly."
-          type: boolean
-      required:
-      - url
-      type: object
     logs_200_response:
       example:
         next_cursor: next_cursor
@@ -1409,117 +1988,58 @@ components:
       - logs
       - next_cursor
       type: object
-    research_request:
+    contents_request:
       properties:
-        query:
-          description: Nonempty search query.
-          maxLength: 4000
-          minLength: 1
-          type: string
-        mode:
-          default: mini
-          enum:
-          - mini
-          - pro
-          type: string
-        formats:
-          default:
-          - markdown
-          description: "Representations returned under content. HTML is sanitized\
-            \ main-content HTML, not the original page."
+        ids:
           items:
-            enum:
-            - markdown
-            - text
-            - html
+            description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+              credentials are rejected.
+            format: uri
             type: string
-          maxItems: 3
+          maxItems: 10
           minItems: 1
           type: array
-          uniqueItems: true
+        text:
+          default: true
+          type: boolean
+        snapshotAsOf:
+          description: "Latest archived version by YYYY-MM-DD at 00:00 UTC, or an\
+            \ exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch."
+          type: string
+        summary:
+          additionalProperties: true
+          description: Request a summary with true or an object. Optional bounded
+            JSON Schema for structured results.
+          type: object
+        highlights:
+          additionalProperties: true
+          description: Request excerpts with true or an object. Set semantic to use
+            AI.
+          type: object
       required:
-      - query
+      - ids
+      - snapshotAsOf
       type: object
-    logs_200_response_logs_inner:
+    contents_200_response_statuses_inner:
       example:
-        duration_ms: 1
-        status_code: 0
-        credits: 6
-        created_at: 2000-01-23T04:56:07.000+00:00
-        request_id: request_id
-        operation: operation
+        id: id
+        source: source
+        error:
+          tag: tag
+          httpStatusCode: 0
+        status: status
       properties:
-        request_id:
+        id:
           type: string
-        operation:
+        status:
           type: string
-        status_code:
-          type: integer
-        credits:
-          type: integer
-        duration_ms:
-          type: integer
-        created_at:
-          format: date-time
+        source:
           type: string
+        error:
+          $ref: "#/components/schemas/contents_200_response_statuses_inner_error"
       required:
-      - created_at
-      - credits
-      - duration_ms
-      - operation
-      - request_id
-      - status_code
-      type: object
-    register_webhook_request:
-      properties:
-        url:
-          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
-            credentials are rejected.
-          format: uri
-          type: string
-        secret:
-          maxLength: 128
-          minLength: 32
-          type: string
-      required:
-      - secret
-      - url
-      type: object
-    jobs_200_response:
-      example:
-        next_cursor: next_cursor
-        jobs:
-        - result:
-            key: ""
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          credits_reserved: 0
-          credits_charged: 6
-          created_at: 2000-01-23T04:56:07.000+00:00
-          id: id
-          type: map
-          error: error
-          status: pending
-        - result:
-            key: ""
-          updated_at: 2000-01-23T04:56:07.000+00:00
-          credits_reserved: 0
-          credits_charged: 6
-          created_at: 2000-01-23T04:56:07.000+00:00
-          id: id
-          type: map
-          error: error
-          status: pending
-      properties:
-        jobs:
-          items:
-            $ref: "#/components/schemas/map_202_response_job"
-          type: array
-        next_cursor:
-          nullable: true
-          type: string
-      required:
-      - jobs
-      - next_cursor
+      - id
+      - status
       type: object
     map_202_response_job:
       example:
@@ -1610,6 +2130,791 @@ components:
           type: boolean
       required:
       - urls
+      type: object
+    search_200_response_results_inner:
+      example:
+        score: 0.8008281904610115
+        engine: engine
+        title: title
+        url: https://openapi-generator.tech
+        content: content
+      properties:
+        title:
+          type: string
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        content:
+          type: string
+        engine:
+          type: string
+        score:
+          type: number
+      required:
+      - content
+      - engine
+      - score
+      - title
+      - url
+      type: object
+    extract_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        include_raw_html:
+          default: false
+          description: "Also return the fetched, untrusted original HTML under raw_html.\
+            \ Never render it directly."
+          type: boolean
+        schema:
+          description: "Optional bounded JSON Schema (object, arrays and primitive\
+            \ types; no external references)."
+          type: object
+        snapshotAsOf:
+          description: "Latest archived version by YYYY-MM-DD at 00:00 UTC, or an\
+            \ exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch."
+          type: string
+        summary:
+          additionalProperties: true
+          description: Request a summary with true or an object. Optional bounded
+            JSON Schema for structured results.
+          type: object
+        highlights:
+          additionalProperties: true
+          description: Request excerpts with true or an object. Set semantic to use
+            AI.
+          type: object
+      required:
+      - url
+      type: object
+    auth_status_200_response:
+      example:
+        authenticated: "true"
+        credits: 0
+        key_expires_at: 2000-01-23T04:56:07.000+00:00
+        scopes:
+        - scopes
+        - scopes
+      properties:
+        authenticated:
+          enum:
+          - "true"
+          type: string
+        scopes:
+          items:
+            type: string
+          type: array
+        key_expires_at:
+          format: date-time
+          nullable: true
+          type: string
+        credits:
+          nullable: true
+          type: integer
+      required:
+      - authenticated
+      - credits
+      - key_expires_at
+      - scopes
+      type: object
+    monitor_history_200_response:
+      example:
+        changes:
+        - at: at
+          change: "{}"
+          id: 0
+          deliveries:
+            key: pending
+        - at: at
+          change: "{}"
+          id: 0
+          deliveries:
+            key: pending
+        next_before: 6
+      properties:
+        changes:
+          items:
+            $ref: "#/components/schemas/monitor_history_200_response_changes_inner"
+          type: array
+        next_before:
+          nullable: true
+          type: integer
+      required:
+      - changes
+      - next_before
+      type: object
+    contents_200_response_statuses_inner_error:
+      example:
+        tag: tag
+        httpStatusCode: 0
+      properties:
+        tag:
+          type: string
+        httpStatusCode:
+          type: integer
+      required:
+      - httpStatusCode
+      - tag
+      type: object
+    extract_200_response_data_inner:
+      example:
+        summary: ""
+        highlightsSource: highlightsSource
+        author: author
+        description: description
+        title: title
+        summarySource: summarySource
+        sample: true
+        url: https://openapi-generator.tech
+        content:
+          markdown: markdown
+          html: html
+          text: text
+        highlights:
+        - highlights
+        - highlights
+        json: "{}"
+        capturedAt: capturedAt
+        links:
+          internal:
+          - href: https://openapi-generator.tech
+            text: text
+          - href: https://openapi-generator.tech
+            text: text
+          external:
+          - href: https://openapi-generator.tech
+            text: text
+          - href: https://openapi-generator.tech
+            text: text
+        publishedDate: publishedDate
+        raw_html: raw_html
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        title:
+          nullable: true
+          type: string
+        description:
+          nullable: true
+          type: string
+        links:
+          $ref: "#/components/schemas/extract_200_response_data_inner_links"
+        content:
+          $ref: "#/components/schemas/search_200_response_content"
+        raw_html:
+          type: string
+        json:
+          type: object
+        capturedAt:
+          type: string
+        author:
+          nullable: true
+          type: string
+        publishedDate:
+          nullable: true
+          type: string
+        summary:
+          description: "Plain text, a validated structured object or null when structured\
+            \ output is unavailable."
+        summarySource:
+          type: string
+        highlights:
+          items:
+            type: string
+          type: array
+        highlightsSource:
+          type: string
+        sample:
+          type: boolean
+      required:
+      - content
+      - description
+      - links
+      - title
+      - url
+      type: object
+    extract_200_response_data_inner_links:
+      example:
+        internal:
+        - href: https://openapi-generator.tech
+          text: text
+        - href: https://openapi-generator.tech
+          text: text
+        external:
+        - href: https://openapi-generator.tech
+          text: text
+        - href: https://openapi-generator.tech
+          text: text
+      properties:
+        internal:
+          items:
+            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+          type: array
+        external:
+          items:
+            $ref: "#/components/schemas/extract_200_response_data_inner_links_internal_inner"
+          type: array
+      required:
+      - external
+      - internal
+      type: object
+    create_monitor_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        interval_seconds:
+          default: 3600
+          maximum: 86400
+          minimum: 300
+          type: integer
+        max_pages:
+          default: 1
+          description: Include the starting URL. Set above 1 to discover same-origin
+            links.
+          maximum: 500
+          minimum: 1
+          type: integer
+        alerts:
+          $ref: "#/components/schemas/create_monitor_request_alerts"
+      required:
+      - url
+      type: object
+    create_monitor_request_alerts:
+      description: "Optional email, slack and webhook destinations. Only channel names\
+        \ are returned."
+      properties:
+        email:
+          description: Verified workspace member address.
+          format: email
+          type: string
+        slack:
+          description: Slack incoming webhook URL.
+          format: uri
+          type: string
+        webhook:
+          $ref: "#/components/schemas/create_monitor_request_alerts_webhook"
+      type: object
+    cancel_job_200_response:
+      example:
+        cancelled: true
+        job:
+          result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+      properties:
+        job:
+          $ref: "#/components/schemas/map_202_response_job"
+        cancelled:
+          type: boolean
+      required:
+      - cancelled
+      - job
+      type: object
+    map_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - url
+      type: object
+    monitors_200_response:
+      example:
+        monitors:
+        - checked_at: checked_at
+          failures: 1
+          channels:
+          - email
+          - email
+          last_change: "{}"
+          interval_seconds: 7195
+          next_check_at: next_check_at
+          id: id
+          max_pages: 301
+          url: https://openapi-generator.tech
+          status: status
+        - checked_at: checked_at
+          failures: 1
+          channels:
+          - email
+          - email
+          last_change: "{}"
+          interval_seconds: 7195
+          next_check_at: next_check_at
+          id: id
+          max_pages: 301
+          url: https://openapi-generator.tech
+          status: status
+      properties:
+        monitors:
+          items:
+            $ref: "#/components/schemas/monitors_200_response_monitors_inner"
+          type: array
+      required:
+      - monitors
+      type: object
+    get_monitor_200_response_monitor:
+      example:
+        checked_at: checked_at
+        failures: 1
+        pages:
+        - checked_at: checked_at
+          failures: 5
+          due_at: due_at
+          url: https://openapi-generator.tech
+        - checked_at: checked_at
+          failures: 5
+          due_at: due_at
+          url: https://openapi-generator.tech
+        channels:
+        - email
+        - email
+        last_change: "{}"
+        interval_seconds: 7195
+        next_check_at: next_check_at
+        id: id
+        max_pages: 301
+        url: https://openapi-generator.tech
+        status: status
+      properties:
+        id:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        interval_seconds:
+          default: 3600
+          maximum: 86400
+          minimum: 300
+          type: integer
+        max_pages:
+          default: 1
+          description: Include the starting URL. Set above 1 to discover same-origin
+            links.
+          maximum: 500
+          minimum: 1
+          type: integer
+        channels:
+          items:
+            enum:
+            - email
+            - slack
+            - webhook
+            type: string
+          type: array
+        status:
+          type: string
+        checked_at:
+          nullable: true
+          type: string
+        next_check_at:
+          type: string
+        failures:
+          type: integer
+        last_change:
+          nullable: true
+          type: object
+        pages:
+          description: Included for site monitors.
+          items:
+            $ref: "#/components/schemas/get_monitor_200_response_monitor_pages_inner"
+          type: array
+      required:
+      - channels
+      - checked_at
+      - failures
+      - id
+      - interval_seconds
+      - last_change
+      - max_pages
+      - next_check_at
+      - status
+      - url
+      type: object
+    search_200_response_usage:
+      example:
+        credits: 6
+      properties:
+        credits:
+          type: integer
+      required:
+      - credits
+      type: object
+    create_monitor_201_response:
+      example:
+        monitor:
+          checked_at: checked_at
+          failures: 1
+          channels:
+          - email
+          - email
+          last_change: "{}"
+          interval_seconds: 7195
+          next_check_at: next_check_at
+          id: id
+          max_pages: 301
+          url: https://openapi-generator.tech
+          status: status
+      properties:
+        monitor:
+          $ref: "#/components/schemas/monitors_200_response_monitors_inner"
+      required:
+      - monitor
+      type: object
+    search_request:
+      properties:
+        query:
+          description: Nonempty search query.
+          minLength: 1
+          type: string
+        search_depth:
+          default: basic
+          enum:
+          - basic
+          - advanced
+          type: string
+        max_results:
+          default: 10
+          description: Maximum number of results.
+          maximum: 10
+          minimum: 1
+          type: integer
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - query
+      type: object
+    rewind_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        compareAsOf:
+          description: "Latest archived version by YYYY-MM-DD at 00:00 UTC, or an\
+            \ exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch."
+          type: string
+        formats:
+          items:
+            enum:
+            - markdown
+            - html
+            - timeline
+            - diff
+            type: string
+          type: array
+        snapshotAsOf:
+          description: "Latest archived version by YYYY-MM-DD at 00:00 UTC, or an\
+            \ exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch."
+          type: string
+        summary:
+          additionalProperties: true
+          description: Request a summary with true or an object. Optional bounded
+            JSON Schema for structured results.
+          type: object
+        highlights:
+          additionalProperties: true
+          description: Request excerpts with true or an object. Set semantic to use
+            AI.
+          type: object
+      required:
+      - url
+      type: object
+    stop_monitor_200_response:
+      example:
+        stopped: stopped
+      properties:
+        stopped:
+          pattern: "^[a-f0-9]{32}$"
+          type: string
+      required:
+      - stopped
+      type: object
+    search_200_response_content:
+      description: Only requested formats are present.
+      example:
+        markdown: markdown
+        html: html
+        text: text
+      properties:
+        markdown:
+          type: string
+        text:
+          type: string
+        html:
+          type: string
+      type: object
+    crawl_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        max_pages:
+          default: 10
+          maximum: 20
+          minimum: 1
+          type: integer
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        include_raw_html:
+          default: false
+          description: "Also return the fetched, untrusted original HTML under raw_html.\
+            \ Never render it directly."
+          type: boolean
+      required:
+      - url
+      type: object
+    research_request:
+      properties:
+        query:
+          description: Nonempty search query.
+          maxLength: 4000
+          minLength: 1
+          type: string
+        mode:
+          default: mini
+          enum:
+          - mini
+          - pro
+          type: string
+        formats:
+          default:
+          - markdown
+          description: "Representations returned under content. HTML is sanitized\
+            \ main-content HTML, not the original page."
+          items:
+            enum:
+            - markdown
+            - text
+            - html
+            type: string
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - query
+      type: object
+    logs_200_response_logs_inner:
+      example:
+        duration_ms: 1
+        status_code: 0
+        credits: 6
+        created_at: 2000-01-23T04:56:07.000+00:00
+        request_id: request_id
+        operation: operation
+      properties:
+        request_id:
+          type: string
+        operation:
+          type: string
+        status_code:
+          type: integer
+        credits:
+          type: integer
+        duration_ms:
+          type: integer
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - credits
+      - duration_ms
+      - operation
+      - request_id
+      - status_code
+      type: object
+    get_monitor_200_response:
+      example:
+        monitor:
+          checked_at: checked_at
+          failures: 1
+          pages:
+          - checked_at: checked_at
+            failures: 5
+            due_at: due_at
+            url: https://openapi-generator.tech
+          - checked_at: checked_at
+            failures: 5
+            due_at: due_at
+            url: https://openapi-generator.tech
+          channels:
+          - email
+          - email
+          last_change: "{}"
+          interval_seconds: 7195
+          next_check_at: next_check_at
+          id: id
+          max_pages: 301
+          url: https://openapi-generator.tech
+          status: status
+      properties:
+        monitor:
+          $ref: "#/components/schemas/get_monitor_200_response_monitor"
+      required:
+      - monitor
+      type: object
+    monitor_history_200_response_changes_inner:
+      example:
+        at: at
+        change: "{}"
+        id: 0
+        deliveries:
+          key: pending
+      properties:
+        id:
+          type: integer
+        at:
+          type: string
+        change:
+          type: object
+        deliveries:
+          additionalProperties:
+            enum:
+            - pending
+            - sent
+            - failed
+            type: string
+          type: object
+      required:
+      - at
+      - change
+      - deliveries
+      - id
+      type: object
+    register_webhook_request:
+      properties:
+        url:
+          description: Public HTTP(S) page URL. Private/reserved addresses and embedded
+            credentials are rejected.
+          format: uri
+          type: string
+        secret:
+          maxLength: 128
+          minLength: 32
+          type: string
+      required:
+      - secret
+      - url
+      type: object
+    jobs_200_response:
+      example:
+        next_cursor: next_cursor
+        jobs:
+        - result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+        - result:
+            key: ""
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          credits_reserved: 0
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          type: map
+          error: error
+          status: pending
+      properties:
+        jobs:
+          items:
+            $ref: "#/components/schemas/map_202_response_job"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - jobs
+      - next_cursor
       type: object
   securitySchemes:
     bearerAuth:

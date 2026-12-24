@@ -11,6 +11,14 @@ Name | Type | Description | Notes
 **Content** | [**Search200ResponseContent**](Search200ResponseContent.md) |  | 
 **RawHtml** | **string** |  | [optional] 
 **Json** | **Object** |  | [optional] 
+**CapturedAt** | **string** |  | [optional]
+**Author** | **string** |  | [optional]
+**PublishedDate** | **string** |  | [optional]
+**Summary** | **Object** | Plain text, a validated structured object or null when structured output is unavailable. | [optional]
+**SummarySource** | **string** |  | [optional]
+**Highlights** | **List&lt;string&gt;** |  | [optional]
+**HighlightsSource** | **string** |  | [optional]
+**Sample** | **bool** |  | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

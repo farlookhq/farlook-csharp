@@ -4,19 +4,130 @@ All URIs are relative to *https://farlook.invalid*
 
 | Method | HTTP request | Description |
 |--------|--------------|-------------|
+| [**AuthStatus**](FarlookApi.md#authstatus) | **GET** /v1/auth/status | Check your API key |
 | [**BatchExtract**](FarlookApi.md#batchextract) | **POST** /v1/batch-extract | Extract a list of public pages |
 | [**CancelJob**](FarlookApi.md#canceljob) | **POST** /v1/jobs/{id}/cancel | Cancel a job |
+| [**Contents**](FarlookApi.md#contents) | **POST** /v1/contents | Read archived pages |
 | [**Crawl**](FarlookApi.md#crawl) | **POST** /v1/crawl | Read a bounded set of site pages |
+| [**CreateMonitor**](FarlookApi.md#createmonitor) | **POST** /v1/monitors | Schedule page or site checks |
 | [**Extract**](FarlookApi.md#extract) | **POST** /v1/extract | Turn a page into readable content |
+| [**GetMonitor**](FarlookApi.md#getmonitor) | **GET** /v1/monitors/{id} | Inspect a monitor and its pages |
 | [**Job**](FarlookApi.md#job) | **GET** /v1/jobs/{id} | Get a job and its result |
 | [**Jobs**](FarlookApi.md#jobs) | **GET** /v1/jobs | List background jobs |
 | [**Logs**](FarlookApi.md#logs) | **GET** /v1/logs | List request logs |
 | [**Map**](FarlookApi.md#map) | **POST** /v1/map | Discover page and sitemap URLs |
+| [**MonitorHistory**](FarlookApi.md#monitorhistory) | **GET** /v1/monitors/{id}/history | Read change history and alert status |
+| [**Monitors**](FarlookApi.md#monitors) | **GET** /v1/monitors | List workspace monitors |
 | [**RegisterWebhook**](FarlookApi.md#registerwebhook) | **POST** /v1/jobs/{id}/webhook | Register a completion webhook |
 | [**Research**](FarlookApi.md#research) | **POST** /v1/research | Generate a source-linked report |
+| [**Rewind**](FarlookApi.md#rewind) | **POST** /v1/rewind | Inspect page history |
 | [**Search**](FarlookApi.md#search) | **POST** /v1/search | Find pages across the web |
+| [**StopMonitor**](FarlookApi.md#stopmonitor) | **DELETE** /v1/monitors/{id} | Stop a monitor and delete its history |
 | [**Usage**](FarlookApi.md#usage) | **GET** /v1/usage | Read your workspace balance |
 | [**WebhookStatus**](FarlookApi.md#webhookstatus) | **GET** /v1/jobs/{id}/webhook | Read webhook delivery status |
+
+<a id="authstatus"></a>
+# **AuthStatus**
+> AuthStatus200Response AuthStatus ()
+
+Check your API key
+
+Verify an active workspace API key and list its permissions. Credits are null without the usage scope.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class AuthStatusExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+
+            try
+            {
+                // Check your API key
+                AuthStatus200Response result = apiInstance.AuthStatus();
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.AuthStatus: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the AuthStatusWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Check your API key
+    ApiResponse<AuthStatus200Response> response = apiInstance.AuthStatusWithHttpInfo();
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.AuthStatusWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**AuthStatus200Response**](AuthStatus200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 <a id="batchextract"></a>
 # **BatchExtract**
@@ -236,6 +347,116 @@ catch (ApiException e)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+<a id="contents"></a>
+# **Contents**
+> Contents200Response Contents (ContentsRequest contentsRequest, string? idempotencyKey = null)
+
+Read archived pages
+
+Read up to ten known URLs by a UTC cutoff. Normalized duplicates count once. Check statuses for missing pages. Never contacts the live site. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class ContentsExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var contentsRequest = new ContentsRequest(); // ContentsRequest |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+
+            try
+            {
+                // Read archived pages
+                Contents200Response result = apiInstance.Contents(contentsRequest, idempotencyKey);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.Contents: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the ContentsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read archived pages
+    ApiResponse<Contents200Response> response = apiInstance.ContentsWithHttpInfo(contentsRequest, idempotencyKey);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.ContentsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **contentsRequest** | [**ContentsRequest**](ContentsRequest.md) |  |  |
+| **idempotencyKey** | **string?** | Use a unique key per logical operation and reuse it for retries with identical input. | [optional]  |
+
+### Return type
+
+[**Contents200Response**](Contents200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 <a id="crawl"></a>
 # **Crawl**
 > Map202Response Crawl (CrawlRequest crawlRequest, string? idempotencyKey = null)
@@ -268,8 +489,8 @@ namespace Example
             HttpClient httpClient = new HttpClient();
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
-            var crawlRequest = new CrawlRequest(); // CrawlRequest | 
-            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
+            var crawlRequest = new CrawlRequest(); // CrawlRequest |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
 
             try
             {
@@ -346,13 +567,122 @@ catch (ApiException e)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+<a id="createmonitor"></a>
+# **CreateMonitor**
+> CreateMonitor201Response CreateMonitor (CreateMonitorRequest createMonitorRequest)
+
+Schedule page or site checks
+
+Create up to 10 schedules per workspace. Identical settings return the existing monitor. Failed checks are free.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class CreateMonitorExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var createMonitorRequest = new CreateMonitorRequest(); // CreateMonitorRequest |
+
+            try
+            {
+                // Schedule page or site checks
+                CreateMonitor201Response result = apiInstance.CreateMonitor(createMonitorRequest);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.CreateMonitor: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the CreateMonitorWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Schedule page or site checks
+    ApiResponse<CreateMonitor201Response> response = apiInstance.CreateMonitorWithHttpInfo(createMonitorRequest);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.CreateMonitorWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **createMonitorRequest** | [**CreateMonitorRequest**](CreateMonitorRequest.md) |  |  |
+
+### Return type
+
+[**CreateMonitor201Response**](CreateMonitor201Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | New schedule created |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Different settings for this URL or workspace limit reached. |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+| **200** | Existing schedule |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 <a id="extract"></a>
 # **Extract**
 > Extract200Response Extract (ExtractRequest extractRequest, string? idempotencyKey = null)
 
 Turn a page into readable content
 
-Fetches one public HTML page and extracts its main content. Optional schema requests structured JSON from the configured model. No JavaScript rendering, browser interactions, PDF/OCR or external-provider fallback.
+Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
 
 ### Example
 ```csharp
@@ -378,8 +708,8 @@ namespace Example
             HttpClient httpClient = new HttpClient();
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
-            var extractRequest = new ExtractRequest(); // ExtractRequest | 
-            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
+            var extractRequest = new ExtractRequest(); // ExtractRequest |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
 
             try
             {
@@ -436,6 +766,114 @@ catch (ApiException e)
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="getmonitor"></a>
+# **GetMonitor**
+> GetMonitor200Response GetMonitor (string id)
+
+Inspect a monitor and its pages
+
+Read the latest status, alert channels and discovered page schedules for a workspace monitor.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class GetMonitorExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var id = "id_example";  // string | Monitor ID returned by creation or listing.
+
+            try
+            {
+                // Inspect a monitor and its pages
+                GetMonitor200Response result = apiInstance.GetMonitor(id);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.GetMonitor: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the GetMonitorWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Inspect a monitor and its pages
+    ApiResponse<GetMonitor200Response> response = apiInstance.GetMonitorWithHttpInfo(id);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.GetMonitorWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **id** | **string** | Monitor ID returned by creation or listing. |  |
+
+### Return type
+
+[**GetMonitor200Response**](GetMonitor200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 
@@ -597,9 +1035,9 @@ namespace Example
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
             var limit = 50;  // int? | Page size. (optional)  (default to 50)
-            var cursor = "cursor_example";  // string? | Use next_cursor from the previous response. Newest records first. (optional) 
-            var type = "map";  // string? | Filter by operation. (optional) 
-            var status = "pending";  // string? | Filter by job status. (optional) 
+            var cursor = "cursor_example";  // string? | Use next_cursor from the previous response. Newest records first. (optional)
+            var type = "map";  // string? | Filter by operation. (optional)
+            var status = "pending";  // string? | Filter by job status. (optional)
 
             try
             {
@@ -711,9 +1149,9 @@ namespace Example
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
             var limit = 50;  // int? | Page size. (optional)  (default to 50)
-            var cursor = "cursor_example";  // string? | Use next_cursor from the previous response. Newest records first. (optional) 
-            var operation = "search_basic";  // string? | Filter by billed operation. (optional) 
-            var statusCode = 56;  // int? | Filter by HTTP status. (optional) 
+            var cursor = "cursor_example";  // string? | Use next_cursor from the previous response. Newest records first. (optional)
+            var operation = "search_basic";  // string? | Filter by billed operation. (optional)
+            var statusCode = 56;  // int? | Filter by HTTP status. (optional)
 
             try
             {
@@ -824,7 +1262,7 @@ namespace Example
             HttpClient httpClient = new HttpClient();
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
-            var mapRequest = new MapRequest(); // MapRequest | 
+            var mapRequest = new MapRequest(); // MapRequest |
             var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
 
             try
@@ -902,6 +1340,219 @@ catch (ApiException e)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+<a id="monitorhistory"></a>
+# **MonitorHistory**
+> MonitorHistory200Response MonitorHistory (string id, int? before = null)
+
+Read change history and alert status
+
+Read up to 50 changes per page from the last 365 days, newest first. Use next_before for older changes.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class MonitorHistoryExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var id = "id_example";  // string | Monitor ID returned by creation or listing.
+            var before = 56;  // int? | Exclusive cursor from next_before. (optional)
+
+            try
+            {
+                // Read change history and alert status
+                MonitorHistory200Response result = apiInstance.MonitorHistory(id, before);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.MonitorHistory: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the MonitorHistoryWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read change history and alert status
+    ApiResponse<MonitorHistory200Response> response = apiInstance.MonitorHistoryWithHttpInfo(id, before);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.MonitorHistoryWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **id** | **string** | Monitor ID returned by creation or listing. |  |
+| **before** | **int?** | Exclusive cursor from next_before. | [optional]  |
+
+### Return type
+
+[**MonitorHistory200Response**](MonitorHistory200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="monitors"></a>
+# **Monitors**
+> Monitors200Response Monitors ()
+
+List workspace monitors
+
+Read schedules and their latest check status, ordered by URL.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class MonitorsExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+
+            try
+            {
+                // List workspace monitors
+                Monitors200Response result = apiInstance.Monitors();
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.Monitors: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the MonitorsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // List workspace monitors
+    ApiResponse<Monitors200Response> response = apiInstance.MonitorsWithHttpInfo();
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.MonitorsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**Monitors200Response**](Monitors200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 <a id="registerwebhook"></a>
 # **RegisterWebhook**
 > WebhookStatus200Response RegisterWebhook (string id, RegisterWebhookRequest registerWebhookRequest, string? idempotencyKey = null)
@@ -935,8 +1586,8 @@ namespace Example
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
             var id = "id_example";  // string | Job ID returned by map, crawl, batch extract or research.
-            var registerWebhookRequest = new RegisterWebhookRequest(); // RegisterWebhookRequest | 
-            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
+            var registerWebhookRequest = new RegisterWebhookRequest(); // RegisterWebhookRequest |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
 
             try
             {
@@ -1020,7 +1671,7 @@ catch (ApiException e)
 
 Generate a source-linked report
 
-Searches for up to 10 source URLs for mini or 20 for pro, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
+Searches for up to 10 source URLs in either mode, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
 
 ### Example
 ```csharp
@@ -1046,7 +1697,7 @@ namespace Example
             HttpClient httpClient = new HttpClient();
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
-            var researchRequest = new ResearchRequest(); // ResearchRequest | 
+            var researchRequest = new ResearchRequest(); // ResearchRequest |
             var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
 
             try
@@ -1124,13 +1775,123 @@ catch (ApiException e)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+<a id="rewind"></a>
+# **Rewind**
+> Rewind200Response Rewind (RewindRequest rewindRequest, string? idempotencyKey = null)
+
+Inspect page history
+
+Read one archived URL with snapshotAsOf. For diff add compareAsOf and formats [\"diff\"]. For recent capture dates use formats [\"timeline\"] alone. Coverage is limited to the three latest eligible collections per cutoff. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class RewindExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var rewindRequest = new RewindRequest(); // RewindRequest |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
+
+            try
+            {
+                // Inspect page history
+                Rewind200Response result = apiInstance.Rewind(rewindRequest, idempotencyKey);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.Rewind: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the RewindWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Inspect page history
+    ApiResponse<Rewind200Response> response = apiInstance.RewindWithHttpInfo(rewindRequest, idempotencyKey);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.RewindWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **rewindRequest** | [**RewindRequest**](RewindRequest.md) |  |  |
+| **idempotencyKey** | **string?** | Use a unique key per logical operation and reuse it for retries with identical input. | [optional]  |
+
+### Return type
+
+[**Rewind200Response**](Rewind200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 <a id="search"></a>
 # **Search**
 > Search200Response Search (SearchRequest searchRequest, string? idempotencyKey = null)
 
 Find pages across the web
 
-Returns ranked search results and formatted search excerpts. Basic and advanced use the same backend. Requested results are billed in blocks of ten.
+Returns up to 10 ranked search results and formatted excerpts. Basic and advanced use the same backend and price.
 
 ### Example
 ```csharp
@@ -1156,7 +1917,7 @@ namespace Example
             HttpClient httpClient = new HttpClient();
             HttpClientHandler httpClientHandler = new HttpClientHandler();
             var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
-            var searchRequest = new SearchRequest(); // SearchRequest | 
+            var searchRequest = new SearchRequest(); // SearchRequest |
             var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional) 
 
             try
@@ -1214,6 +1975,114 @@ catch (ApiException e)
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="stopmonitor"></a>
+# **StopMonitor**
+> StopMonitor200Response StopMonitor (string id)
+
+Stop a monitor and delete its history
+
+Permanently delete the schedule, snapshots, history and pending notifications.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class StopMonitorExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var id = "id_example";  // string | Monitor ID returned by creation or listing.
+
+            try
+            {
+                // Stop a monitor and delete its history
+                StopMonitor200Response result = apiInstance.StopMonitor(id);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.StopMonitor: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the StopMonitorWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Stop a monitor and delete its history
+    ApiResponse<StopMonitor200Response> response = apiInstance.StopMonitorWithHttpInfo(id);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.StopMonitorWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **id** | **string** | Monitor ID returned by creation or listing. |  |
+
+### Return type
+
+[**StopMonitor200Response**](StopMonitor200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 

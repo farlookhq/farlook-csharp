@@ -12,7 +12,7 @@
     <Description>.NET client for Farlook web search, extraction, crawling and monitoring.</Description>
     <PackageProjectUrl>https://farlook.dev</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReadmeFile>NUGET.md</PackageReadmeFile>
     <RootNamespace>Farlook.Sdk</RootNamespace>
     <Version>0.2.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Farlook.Sdk.xml</DocumentationFile>
@@ -23,7 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../NUGET.md" Pack="true" PackagePath="/" />
     <PackageReference Include="JsonSubTypes" Version="2.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Polly" Version="8.1.0" />

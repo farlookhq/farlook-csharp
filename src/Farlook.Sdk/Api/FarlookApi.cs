@@ -158,6 +158,164 @@ namespace Farlook.Sdk.Api
         /// <returns>ApiResponse of CreateMonitor201Response</returns>
         ApiResponse<CreateMonitor201Response> CreateMonitorWithHttpInfo(CreateMonitorRequest createMonitorRequest);
         /// <summary>
+        /// Call a Farlook Data method
+        /// </summary>
+        /// <remarks>
+        /// Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataCall(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default);
+
+        /// <summary>
+        /// Call a Farlook Data method
+        /// </summary>
+        /// <remarks>
+        /// Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataCallWithHttpInfo(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default);
+        /// <summary>
+        /// Read Data categories
+        /// </summary>
+        /// <remarks>
+        /// List the categories visible to this key. Filter by category, platform or search text.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataCategories(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+
+        /// <summary>
+        /// Read Data categories
+        /// </summary>
+        /// <remarks>
+        /// List the categories visible to this key. Filter by category, platform or search text.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataCategoriesWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+        /// <summary>
+        /// Read Data method
+        /// </summary>
+        /// <remarks>
+        /// Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataMethod(string platform, string method);
+
+        /// <summary>
+        /// Read Data method
+        /// </summary>
+        /// <remarks>
+        /// Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataMethodWithHttpInfo(string platform, string method);
+        /// <summary>
+        /// Read Data methods
+        /// </summary>
+        /// <remarks>
+        /// Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataMethods(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+
+        /// <summary>
+        /// Read Data methods
+        /// </summary>
+        /// <remarks>
+        /// Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataMethodsWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+        /// <summary>
+        /// Read Data platform
+        /// </summary>
+        /// <remarks>
+        /// Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataPlatform(string platform);
+
+        /// <summary>
+        /// Read Data platform
+        /// </summary>
+        /// <remarks>
+        /// Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataPlatformWithHttpInfo(string platform);
+        /// <summary>
+        /// Read Data platforms
+        /// </summary>
+        /// <remarks>
+        /// Find platforms by name or identifier.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        Dictionary<string, Object> DataPlatforms(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+
+        /// <summary>
+        /// Read Data platforms
+        /// </summary>
+        /// <remarks>
+        /// Find platforms by name or identifier.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        ApiResponse<Dictionary<string, Object>> DataPlatformsWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default);
+        /// <summary>
         /// Turn a page into readable content
         /// </summary>
         /// <remarks>
@@ -647,6 +805,176 @@ namespace Farlook.Sdk.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (CreateMonitor201Response)</returns>
         System.Threading.Tasks.Task<ApiResponse<CreateMonitor201Response>> CreateMonitorWithHttpInfoAsync(CreateMonitorRequest createMonitorRequest, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Call a Farlook Data method
+        /// </summary>
+        /// <remarks>
+        /// Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataCallAsync(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Call a Farlook Data method
+        /// </summary>
+        /// <remarks>
+        /// Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataCallWithHttpInfoAsync(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Read Data categories
+        /// </summary>
+        /// <remarks>
+        /// List the categories visible to this key. Filter by category, platform or search text.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataCategoriesAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Read Data categories
+        /// </summary>
+        /// <remarks>
+        /// List the categories visible to this key. Filter by category, platform or search text.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataCategoriesWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Read Data method
+        /// </summary>
+        /// <remarks>
+        /// Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataMethodAsync(string platform, string method, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Read Data method
+        /// </summary>
+        /// <remarks>
+        /// Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataMethodWithHttpInfoAsync(string platform, string method, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Read Data methods
+        /// </summary>
+        /// <remarks>
+        /// Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataMethodsAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Read Data methods
+        /// </summary>
+        /// <remarks>
+        /// Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataMethodsWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Read Data platform
+        /// </summary>
+        /// <remarks>
+        /// Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataPlatformAsync(string platform, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Read Data platform
+        /// </summary>
+        /// <remarks>
+        /// Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataPlatformWithHttpInfoAsync(string platform, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Read Data platforms
+        /// </summary>
+        /// <remarks>
+        /// Find platforms by name or identifier.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        System.Threading.Tasks.Task<Dictionary<string, Object>> DataPlatformsAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Read Data platforms
+        /// </summary>
+        /// <remarks>
+        /// Find platforms by name or identifier.
+        /// </remarks>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Dictionary<string, Object>>> DataPlatformsWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Turn a page into readable content
         /// </summary>
@@ -2022,7 +2350,963 @@ namespace Farlook.Sdk.Api
         }
 
         /// <summary>
-        /// Turn a page into readable content Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+        /// Call a Farlook Data method Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataCall(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataCallWithHttpInfo(platform, method, requestBody, idempotencyKey);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Call a Farlook Data method Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataCallWithHttpInfo(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataCall");
+
+            // verify the required parameter 'method' is set
+            if (method == null || !System.Text.RegularExpressions.Regex.IsMatch(method, @"\A[a-z][a-z0-9_]{0,79}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data method when calling FarlookApi->DataCall");
+
+            // verify the required parameter 'requestBody' is set
+            if (requestBody == null)
+                throw new Farlook.Sdk.Client.ApiException(400, "Missing required parameter 'requestBody' when calling FarlookApi->DataCall");
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+            localVarRequestOptions.PathParameters.Add("method", Farlook.Sdk.Client.ClientUtils.ParameterToString(method)); // path parameter
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Farlook.Sdk.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = requestBody;
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<Dictionary<string, Object>>("/v1/data/{platform}/{method}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataCall", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Call a Farlook Data method Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataCallAsync(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataCallWithHttpInfoAsync(platform, method, requestBody, idempotencyKey, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Call a Farlook Data method Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier, e.g. twitter.</param>
+        /// <param name="method">Method identifier, e.g. profile.</param>
+        /// <param name="requestBody"></param>
+        /// <param name="idempotencyKey">Use a unique key per logical operation and reuse it for retries with identical input. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataCallWithHttpInfoAsync(string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataCall");
+
+            // verify the required parameter 'method' is set
+            if (method == null || !System.Text.RegularExpressions.Regex.IsMatch(method, @"\A[a-z][a-z0-9_]{0,79}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data method when calling FarlookApi->DataCall");
+
+            // verify the required parameter 'requestBody' is set
+            if (requestBody == null)
+                throw new Farlook.Sdk.Client.ApiException(400, "Missing required parameter 'requestBody' when calling FarlookApi->DataCall");
+
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+            localVarRequestOptions.PathParameters.Add("method", Farlook.Sdk.Client.ClientUtils.ParameterToString(method)); // path parameter
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Farlook.Sdk.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = requestBody;
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<Dictionary<string, Object>>("/v1/data/{platform}/{method}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataCall", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data categories List the categories visible to this key. Filter by category, platform or search text.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataCategories(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataCategoriesWithHttpInfo(category, platform, q, limit, cursor);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data categories List the categories visible to this key. Filter by category, platform or search text.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataCategoriesWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Dictionary<string, Object>>("/v1/data/categories", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataCategories", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data categories List the categories visible to this key. Filter by category, platform or search text.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataCategoriesAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataCategoriesWithHttpInfoAsync(category, platform, q, limit, cursor, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data categories List the categories visible to this key. Filter by category, platform or search text.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataCategoriesWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Dictionary<string, Object>>("/v1/data/categories", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataCategories", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data method Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataMethod(string platform, string method)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataMethodWithHttpInfo(platform, method);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data method Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataMethodWithHttpInfo(string platform, string method)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataMethod");
+
+            // verify the required parameter 'method' is set
+            if (method == null || !System.Text.RegularExpressions.Regex.IsMatch(method, @"\A[a-z][a-z0-9_]{0,79}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data method when calling FarlookApi->DataMethod");
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+            localVarRequestOptions.PathParameters.Add("method", Farlook.Sdk.Client.ClientUtils.ParameterToString(method)); // path parameter
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Dictionary<string, Object>>("/v1/data/methods/{platform}/{method}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataMethod", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data method Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataMethodAsync(string platform, string method, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataMethodWithHttpInfoAsync(platform, method, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data method Inspect the input and output schemas, page price, limits and examples for one method.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="method">Method identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataMethodWithHttpInfoAsync(string platform, string method, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataMethod");
+
+            // verify the required parameter 'method' is set
+            if (method == null || !System.Text.RegularExpressions.Regex.IsMatch(method, @"\A[a-z][a-z0-9_]{0,79}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data method when calling FarlookApi->DataMethod");
+
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+            localVarRequestOptions.PathParameters.Add("method", Farlook.Sdk.Client.ClientUtils.ParameterToString(method)); // path parameter
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Dictionary<string, Object>>("/v1/data/methods/{platform}/{method}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataMethod", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data methods Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataMethods(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataMethodsWithHttpInfo(category, platform, q, limit, cursor);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data methods Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataMethodsWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Dictionary<string, Object>>("/v1/data/methods", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataMethods", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data methods Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataMethodsAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataMethodsWithHttpInfoAsync(category, platform, q, limit, cursor, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data methods Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataMethodsWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Dictionary<string, Object>>("/v1/data/methods", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataMethods", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data platform Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataPlatform(string platform)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataPlatformWithHttpInfo(platform);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data platform Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataPlatformWithHttpInfo(string platform)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataPlatform");
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Dictionary<string, Object>>("/v1/data/platforms/{platform}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataPlatform", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data platform Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataPlatformAsync(string platform, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataPlatformWithHttpInfoAsync(platform, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data platform Look up a platform and its category identifiers. Use the platform filter to list its methods.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="platform">Platform identifier.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataPlatformWithHttpInfoAsync(string platform, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'platform' is set
+            if (platform == null || !System.Text.RegularExpressions.Regex.IsMatch(platform, @"\A[a-z][a-z0-9_]{0,39}\z"))
+                throw new Farlook.Sdk.Client.ApiException(400, "Invalid Data platform when calling FarlookApi->DataPlatform");
+
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("platform", Farlook.Sdk.Client.ClientUtils.ParameterToString(platform)); // path parameter
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Dictionary<string, Object>>("/v1/data/platforms/{platform}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataPlatform", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data platforms Find platforms by name or identifier.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>Dictionary&lt;string, Object&gt;</returns>
+        public Dictionary<string, Object> DataPlatforms(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = DataPlatformsWithHttpInfo(category, platform, q, limit, cursor);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data platforms Find platforms by name or identifier.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <returns>ApiResponse of Dictionary&lt;string, Object&gt;</returns>
+        public Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> DataPlatformsWithHttpInfo(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default)
+        {
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Dictionary<string, Object>>("/v1/data/platforms", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataPlatforms", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Read Data platforms Find platforms by name or identifier.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Dictionary&lt;string, Object&gt;</returns>
+        public async System.Threading.Tasks.Task<Dictionary<string, Object>> DataPlatformsAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>> localVarResponse = await DataPlatformsWithHttpInfoAsync(category, platform, q, limit, cursor, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Read Data platforms Find platforms by name or identifier.
+        /// </summary>
+        /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="category">Catalog category. (optional)</param>
+        /// <param name="platform">Catalog platform. (optional)</param>
+        /// <param name="q">Catalog q. (optional)</param>
+        /// <param name="limit">Catalog limit. (optional)</param>
+        /// <param name="cursor">Catalog cursor. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Dictionary&lt;string, Object&gt;)</returns>
+        public async System.Threading.Tasks.Task<Farlook.Sdk.Client.ApiResponse<Dictionary<string, Object>>> DataPlatformsWithHttpInfoAsync(string? category = default, string? platform = default, string? q = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            Farlook.Sdk.Client.RequestOptions localVarRequestOptions = new Farlook.Sdk.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Farlook.Sdk.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Farlook.Sdk.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (category != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "category", category));
+            }
+            if (platform != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "platform", platform));
+            }
+            if (q != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Farlook.Sdk.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Dictionary<string, Object>>("/v1/data/platforms", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DataPlatforms", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Turn a page into readable content Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Only submit URLs you have permission to access. The requested URL may be fetched without checking robots.txt. Redirects and discovered URLs use the crawler policy. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
         /// </summary>
         /// <exception cref="Farlook.Sdk.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="extractRequest"></param>

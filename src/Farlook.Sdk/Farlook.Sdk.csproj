@@ -14,7 +14,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>NUGET.md</PackageReadmeFile>
     <RootNamespace>Farlook.Sdk</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Farlook.Sdk.xml</DocumentationFile>
     <RepositoryUrl>https://github.com/farlookhq/farlook-csharp.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

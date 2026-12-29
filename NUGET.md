@@ -3,7 +3,7 @@
 Search the web, extract Markdown and monitor pages with [Farlook](https://farlook.dev) from .NET 8.
 
 ```bash
-dotnet add package Farlook.Sdk --version 0.2.0
+dotnet add package Farlook.Sdk --version 0.3.0
 ```
 
 Create a [workspace key](https://farlook.dev/dashboard/keys) and set `FARLOOK_API_KEY` in your server environment. Use `https://farlook.dev` for `FARLOOK_BASE_URL`, without `/v1`. Keep your key out of client applications and source control.

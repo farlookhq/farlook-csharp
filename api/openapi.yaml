@@ -929,6 +929,8 @@ paths:
           - batch_extract
           - website_to_markdown
           - ai_readiness
+          - social
+          - data
           - rewind
           - contents
           type: string
@@ -1282,6 +1284,467 @@ paths:
       - Farlook
       x-scope: extract
       x-cost: No operation credit charge
+  /v1/data/{platform}/{method}:
+    post:
+      description: "Check the scope and availability in GET /v1/data/methods/{platform}/{method}.\
+        \ Only methods marked Available accept live requests. Start allows 50 successful\
+        \ Social requests per workspace per UTC month, including pages. Reuse cursors\
+        \ with the same input. Replays outside the permitted retention period return\
+        \ 409."
+      operationId: data-call
+      parameters:
+      - description: Use a unique key per logical operation and reuse it for retries
+          with identical input.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 128
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          type: string
+        style: simple
+      - description: "Platform identifier, e.g. twitter."
+        explode: false
+        in: path
+        name: platform
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: "Method identifier, e.g. profile."
+        explode: false
+        in: path
+        name: method
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              username: example
+            schema:
+              additionalProperties: true
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                request_id: 0123456789abcdef0123456789abcdef
+                usage:
+                  credits: 2
+                data:
+                  id: "11"
+                  username: example
+                  name: Example
+                pagination:
+                  next_cursor: null
+                  has_more: false
+                meta:
+                  cached: false
+                  duration_ms: 12
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Call a Farlook Data method
+      tags:
+      - Farlook
+      x-cost: Check availability and price in the method catalog. Standard Social
+        requests and pages cost 2 credits. Specialized methods have separate rates.
+        Confirmed empty pages cost 0 credits and count toward the Start limit.
+  /v1/data/categories:
+    get:
+      description: "List the categories visible to this key. Filter by category, platform\
+        \ or search text."
+      operationId: data-categories
+      parameters:
+      - description: Catalog category.
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog platform.
+        explode: true
+        in: query
+        name: platform
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog q.
+        explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog limit.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Catalog cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                data: []
+                pagination:
+                  next_cursor: null
+                  has_more: false
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read Data categories
+      tags:
+      - Farlook
+      x-cost: 0 credits
+  /v1/data/platforms:
+    get:
+      description: Find platforms by name or identifier.
+      operationId: data-platforms
+      parameters:
+      - description: Catalog category.
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog platform.
+        explode: true
+        in: query
+        name: platform
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog q.
+        explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog limit.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Catalog cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                data: []
+                pagination:
+                  next_cursor: null
+                  has_more: false
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read Data platforms
+      tags:
+      - Farlook
+      x-cost: 0 credits
+  /v1/data/platforms/{platform}:
+    get:
+      description: Look up a platform and its category identifiers. Use the platform
+        filter to list its methods.
+      operationId: data-platform
+      parameters:
+      - description: Platform identifier.
+        explode: false
+        in: path
+        name: platform
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                data:
+                  id: twitter
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read Data platform
+      tags:
+      - Farlook
+      x-cost: 0 credits
+  /v1/data/methods:
+    get:
+      description: "Browse method IDs, prices and delivery status. Planned Social\
+        \ schemas may change before release and have no published price. Only verified\
+        \ entries are available."
+      operationId: data-methods
+      parameters:
+      - description: Catalog category.
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog platform.
+        explode: true
+        in: query
+        name: platform
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog q.
+        explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Catalog limit.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Catalog cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                data: []
+                pagination:
+                  next_cursor: null
+                  has_more: false
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read Data methods
+      tags:
+      - Farlook
+      x-cost: 0 credits
+  /v1/data/methods/{platform}/{method}:
+    get:
+      description: "Inspect the input and output schemas, page price, limits and examples\
+        \ for one method."
+      operationId: data-method
+      parameters:
+      - description: Platform identifier.
+        explode: false
+        in: path
+        name: platform
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: Method identifier.
+        explode: false
+        in: path
+        name: method
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                data:
+                  id: twitter.profile
+              schema:
+                additionalProperties: true
+                type: object
+          description: Success
+        "400":
+          description: Invalid request
+        "401":
+          description: "Missing, invalid, expired or revoked API key"
+        "403":
+          description: Insufficient scope
+        "404":
+          description: Resource not found in this workspace
+        "409":
+          description: Idempotency conflict
+        "402":
+          description: Insufficient credits
+        "429":
+          description: Workspace request or active-job limit exceeded; retry after
+            Retry-After seconds
+        "500":
+          description: Request failed
+        "502":
+          description: Upstream service failed
+        "503":
+          description: Service not configured or temporarily unavailable; no work
+            accepted
+      summary: Read Data method
+      tags:
+      - Farlook
+      x-cost: 0 credits
   /v1/contents:
     post:
       description: Read up to ten known URLs by a UTC cutoff. Normalized duplicates

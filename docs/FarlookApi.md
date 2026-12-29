@@ -10,6 +10,12 @@ All URIs are relative to *https://farlook.invalid*
 | [**Contents**](FarlookApi.md#contents) | **POST** /v1/contents | Read archived pages |
 | [**Crawl**](FarlookApi.md#crawl) | **POST** /v1/crawl | Read a bounded set of site pages |
 | [**CreateMonitor**](FarlookApi.md#createmonitor) | **POST** /v1/monitors | Schedule page or site checks |
+| [**DataCall**](FarlookApi.md#datacall) | **POST** /v1/data/{platform}/{method} | Call a Farlook Data method |
+| [**DataCategories**](FarlookApi.md#datacategories) | **GET** /v1/data/categories | Read Data categories |
+| [**DataMethod**](FarlookApi.md#datamethod) | **GET** /v1/data/methods/{platform}/{method} | Read Data method |
+| [**DataMethods**](FarlookApi.md#datamethods) | **GET** /v1/data/methods | Read Data methods |
+| [**DataPlatform**](FarlookApi.md#dataplatform) | **GET** /v1/data/platforms/{platform} | Read Data platform |
+| [**DataPlatforms**](FarlookApi.md#dataplatforms) | **GET** /v1/data/platforms | Read Data platforms |
 | [**Extract**](FarlookApi.md#extract) | **POST** /v1/extract | Turn a page into readable content |
 | [**GetMonitor**](FarlookApi.md#getmonitor) | **GET** /v1/monitors/{id} | Inspect a monitor and its pages |
 | [**Job**](FarlookApi.md#job) | **GET** /v1/jobs/{id} | Get a job and its result |
@@ -673,6 +679,686 @@ catch (ApiException e)
 | **502** | Upstream service failed |  -  |
 | **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
 | **200** | Existing schedule |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="datacall"></a>
+# **DataCall**
+> Dictionary&lt;string, Object&gt; DataCall (string platform, string method, Dictionary<string, Object> requestBody, string? idempotencyKey = null)
+
+Call a Farlook Data method
+
+Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataCallExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var platform = "platform_example";  // string | Platform identifier, e.g. twitter.
+            var method = "method_example";  // string | Method identifier, e.g. profile.
+            var requestBody = new Dictionary<string, Object>(); // Dictionary<string, Object> |
+            var idempotencyKey = "idempotencyKey_example";  // string? | Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+
+            try
+            {
+                // Call a Farlook Data method
+                Dictionary<string, Object> result = apiInstance.DataCall(platform, method, requestBody, idempotencyKey);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataCall: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataCallWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Call a Farlook Data method
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataCallWithHttpInfo(platform, method, requestBody, idempotencyKey);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataCallWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **platform** | **string** | Platform identifier, e.g. twitter. |  |
+| **method** | **string** | Method identifier, e.g. profile. |  |
+| **requestBody** | [**Dictionary&lt;string, Object&gt;**](Object.md) |  |  |
+| **idempotencyKey** | **string?** | Use a unique key per logical operation and reuse it for retries with identical input. | [optional]  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="datacategories"></a>
+# **DataCategories**
+> Dictionary&lt;string, Object&gt; DataCategories (string? category = null, string? platform = null, string? q = null, int? limit = null, string? cursor = null)
+
+Read Data categories
+
+List the categories visible to this key. Filter by category, platform or search text.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataCategoriesExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var category = "category_example";  // string? | Catalog category. (optional)
+            var platform = "platform_example";  // string? | Catalog platform. (optional)
+            var q = "q_example";  // string? | Catalog q. (optional)
+            var limit = 56;  // int? | Catalog limit. (optional)
+            var cursor = "cursor_example";  // string? | Catalog cursor. (optional)
+
+            try
+            {
+                // Read Data categories
+                Dictionary<string, Object> result = apiInstance.DataCategories(category, platform, q, limit, cursor);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataCategories: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataCategoriesWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read Data categories
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataCategoriesWithHttpInfo(category, platform, q, limit, cursor);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataCategoriesWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **category** | **string?** | Catalog category. | [optional]  |
+| **platform** | **string?** | Catalog platform. | [optional]  |
+| **q** | **string?** | Catalog q. | [optional]  |
+| **limit** | **int?** | Catalog limit. | [optional]  |
+| **cursor** | **string?** | Catalog cursor. | [optional]  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="datamethod"></a>
+# **DataMethod**
+> Dictionary&lt;string, Object&gt; DataMethod (string platform, string method)
+
+Read Data method
+
+Inspect the input and output schemas, page price, limits and examples for one method.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataMethodExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var platform = "platform_example";  // string | Platform identifier.
+            var method = "method_example";  // string | Method identifier.
+
+            try
+            {
+                // Read Data method
+                Dictionary<string, Object> result = apiInstance.DataMethod(platform, method);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataMethod: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataMethodWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read Data method
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataMethodWithHttpInfo(platform, method);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataMethodWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **platform** | **string** | Platform identifier. |  |
+| **method** | **string** | Method identifier. |  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="datamethods"></a>
+# **DataMethods**
+> Dictionary&lt;string, Object&gt; DataMethods (string? category = null, string? platform = null, string? q = null, int? limit = null, string? cursor = null)
+
+Read Data methods
+
+Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataMethodsExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var category = "category_example";  // string? | Catalog category. (optional)
+            var platform = "platform_example";  // string? | Catalog platform. (optional)
+            var q = "q_example";  // string? | Catalog q. (optional)
+            var limit = 56;  // int? | Catalog limit. (optional)
+            var cursor = "cursor_example";  // string? | Catalog cursor. (optional)
+
+            try
+            {
+                // Read Data methods
+                Dictionary<string, Object> result = apiInstance.DataMethods(category, platform, q, limit, cursor);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataMethods: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataMethodsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read Data methods
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataMethodsWithHttpInfo(category, platform, q, limit, cursor);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataMethodsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **category** | **string?** | Catalog category. | [optional]  |
+| **platform** | **string?** | Catalog platform. | [optional]  |
+| **q** | **string?** | Catalog q. | [optional]  |
+| **limit** | **int?** | Catalog limit. | [optional]  |
+| **cursor** | **string?** | Catalog cursor. | [optional]  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="dataplatform"></a>
+# **DataPlatform**
+> Dictionary&lt;string, Object&gt; DataPlatform (string platform)
+
+Read Data platform
+
+Look up a platform and its category identifiers. Use the platform filter to list its methods.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataPlatformExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var platform = "platform_example";  // string | Platform identifier.
+
+            try
+            {
+                // Read Data platform
+                Dictionary<string, Object> result = apiInstance.DataPlatform(platform);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataPlatform: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataPlatformWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read Data platform
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataPlatformWithHttpInfo(platform);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataPlatformWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **platform** | **string** | Platform identifier. |  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="dataplatforms"></a>
+# **DataPlatforms**
+> Dictionary&lt;string, Object&gt; DataPlatforms (string? category = null, string? platform = null, string? q = null, int? limit = null, string? cursor = null)
+
+Read Data platforms
+
+Find platforms by name or identifier.
+
+### Example
+```csharp
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http;
+using Farlook.Sdk.Api;
+using Farlook.Sdk.Client;
+using Farlook.Sdk.Model;
+
+namespace Example
+{
+    public class DataPlatformsExample
+    {
+        public static void Main()
+        {
+            Configuration config = new Configuration();
+            config.BasePath = "https://farlook.invalid";
+            // Configure Bearer token for authorization: bearerAuth
+            config.AccessToken = "YOUR_BEARER_TOKEN";
+
+            // create instances of HttpClient, HttpClientHandler to be reused later with different Api classes
+            HttpClient httpClient = new HttpClient();
+            HttpClientHandler httpClientHandler = new HttpClientHandler();
+            var apiInstance = new FarlookApi(httpClient, config, httpClientHandler);
+            var category = "category_example";  // string? | Catalog category. (optional)
+            var platform = "platform_example";  // string? | Catalog platform. (optional)
+            var q = "q_example";  // string? | Catalog q. (optional)
+            var limit = 56;  // int? | Catalog limit. (optional)
+            var cursor = "cursor_example";  // string? | Catalog cursor. (optional)
+
+            try
+            {
+                // Read Data platforms
+                Dictionary<string, Object> result = apiInstance.DataPlatforms(category, platform, q, limit, cursor);
+                Debug.WriteLine(result);
+            }
+            catch (ApiException  e)
+            {
+                Debug.Print("Exception when calling FarlookApi.DataPlatforms: " + e.Message);
+                Debug.Print("Status Code: " + e.ErrorCode);
+                Debug.Print(e.StackTrace);
+            }
+        }
+    }
+}
+```
+
+#### Using the DataPlatformsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Read Data platforms
+    ApiResponse<Dictionary<string, Object>> response = apiInstance.DataPlatformsWithHttpInfo(category, platform, q, limit, cursor);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling FarlookApi.DataPlatformsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **category** | **string?** | Catalog category. | [optional]  |
+| **platform** | **string?** | Catalog platform. | [optional]  |
+| **q** | **string?** | Catalog q. | [optional]  |
+| **limit** | **int?** | Catalog limit. | [optional]  |
+| **cursor** | **string?** | Catalog cursor. | [optional]  |
+
+### Return type
+
+**Dictionary<string, Object>**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Success |  -  |
+| **400** | Invalid request |  -  |
+| **401** | Missing, invalid, expired or revoked API key |  -  |
+| **403** | Insufficient scope |  -  |
+| **404** | Resource not found in this workspace |  -  |
+| **409** | Idempotency conflict |  -  |
+| **402** | Insufficient credits |  -  |
+| **429** | Workspace request or active-job limit exceeded; retry after Retry-After seconds |  -  |
+| **500** | Request failed |  -  |
+| **502** | Upstream service failed |  -  |
+| **503** | Service not configured or temporarily unavailable; no work accepted |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
